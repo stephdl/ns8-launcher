@@ -4,15 +4,23 @@
 #
 
 import base64
+import hashlib
+import hmac
 import json
 
 NOW = 1_700_000_000
+# The secret of the srv fixture
+SECRET = b"test-secret"
 
 
-def forge(srv, payload):
-    """A cookie value with a correct signature, built without make_session."""
+def signature(data, key=SECRET):
+    return hmac.new(key, data.encode(), hashlib.sha256).hexdigest()
+
+
+def forge(payload, key=SECRET):
+    """A cookie value with a correct signature, built without make_session or sign."""
     data = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
-    return data + "." + srv.sign(data.encode())
+    return data + "." + signature(data, key)
 
 
 def test_valid_session(srv, clock):
@@ -47,7 +55,7 @@ def test_expired_remembered_session(srv, clock):
 
 
 def test_session_without_expiry(srv, clock):
-    assert srv.read_session(forge(srv, {"u": "alice", "g": []})) is None
+    assert srv.read_session(forge({"u": "alice", "g": []})) is None
 
 
 def test_changed_payload(srv, clock):
@@ -79,7 +87,7 @@ def test_no_secret_accepts_nothing(srv, clock, monkeypatch):
     monkeypatch.setattr(srv, "SESSION_SECRET", b"")
     assert srv.read_session(value) is None
     # Even a value signed with an empty key is refused
-    assert srv.read_session(forge(srv, {"u": "alice", "e": NOW + 60})) is None
+    assert srv.read_session(forge({"u": "alice", "e": NOW + 60}, key=b"")) is None
 
 
 def test_empty_and_malformed_text(srv):
@@ -92,7 +100,7 @@ def test_empty_and_malformed_text(srv):
 
 def test_signed_text_that_is_not_json(srv):
     data = base64.urlsafe_b64encode(b"not json").decode().rstrip("=")
-    assert srv.read_session(data + "." + srv.sign(data.encode())) is None
+    assert srv.read_session(data + "." + signature(data)) is None
 
 
 def test_cookie_without_remember(srv, clock):
