@@ -107,6 +107,12 @@ Test the module using the `test-module.sh` script:
 The tests are made using [Robot Framework](https://robotframework.org/).
 Cases tagged `ui` take screenshots of the admin pages and of the launcher page.
 
+The unit tests need only podman. They run in containers and change nothing in the source tree:
+
+    tests/unit/run.sh
+
+The web server is tested on the Python image of its Containerfile.
+
 ## UI translation
 
 Translated with [Weblate](https://hosted.weblate.org/projects/ns8/).
