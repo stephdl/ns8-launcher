@@ -6,6 +6,11 @@ on:
 permissions:
   contents: read
 
+# An older push must not finish last and publish its image over the newer one
+concurrency:
+  group: unit-tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   unit-tests:
     name: "Unit tests ${{ matrix.side }}"
