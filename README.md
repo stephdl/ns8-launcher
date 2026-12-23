@@ -111,7 +111,7 @@ The unit tests need only podman. They run in containers and change nothing in th
 
     tests/unit/run.sh
 
-The web server is tested on the Python image of its Containerfile.
+The web server is tested on the Python image of its Containerfile. The module scripts are tested on Python 3.11 and 3.13, the versions of the NS8 core.
 
 ## UI translation
 
