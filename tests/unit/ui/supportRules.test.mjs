@@ -1,0 +1,78 @@
+//
+// Copyright (C) 2026 Nethesis S.r.l.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  mergeContacts,
+  withLink,
+  withoutLink,
+} from "../../../ui/src/supportRules.js";
+
+const A = { name: "A", url: "https://a.test", category: "", groups: ["staff"] };
+const B = { name: "B", url: "https://b.test", category: "" };
+const C = { name: "C", url: "https://c.test", category: "" };
+const EMPTY = { url: "", email: "", phone: "" };
+const STORED = {
+  url: "https://s.test",
+  email: "help@a.test",
+  phone: "111",
+};
+
+test("a new link goes at the end", () => {
+  assert.deepEqual(withLink([A, B], -1, C), [A, B, C]);
+});
+
+test("an edit replaces only the given link", () => {
+  assert.deepEqual(withLink([A, B], 1, C), [A, C]);
+});
+
+test("an edit keeps the groups of the link", () => {
+  const [edited] = withLink([A, B], 0, C);
+  assert.deepEqual(edited, { ...C, groups: ["staff"] });
+});
+
+test("a retry on the same stored list gives one new link", () => {
+  const stored = [A];
+  withLink(stored, -1, B);
+  assert.deepEqual(withLink(stored, -1, B), [A, B]);
+});
+
+test("a delete removes only the given index", () => {
+  assert.deepEqual(withoutLink([A, B, C], 1), [A, C]);
+  assert.deepEqual(withoutLink([B, A, B], 2), [B, A]);
+});
+
+test("the stored list never changes", () => {
+  const stored = [{ ...A }, { ...B }];
+  const before = structuredClone(stored);
+  withLink(stored, -1, C);
+  withLink(stored, 0, C);
+  withoutLink(stored, 0);
+  assert.deepEqual(stored, before);
+});
+
+test("the first load takes the stored contacts", () => {
+  assert.deepEqual(mergeContacts(EMPTY, EMPTY, STORED), STORED);
+});
+
+test("a typed field stays, the others follow the server", () => {
+  const typed = { ...STORED, phone: "999" };
+  const stored = { ...STORED, email: "new@a.test", phone: "222" };
+  assert.deepEqual(mergeContacts(typed, STORED, stored), {
+    ...stored,
+    phone: "999",
+  });
+});
+
+test("an emptied field stays empty", () => {
+  const typed = { ...STORED, email: "" };
+  assert.equal(mergeContacts(typed, STORED, STORED).email, "");
+});
+
+test("after a contacts save the form shows the stored values", () => {
+  const saved = { ...STORED, phone: "999" };
+  assert.deepEqual(mergeContacts(saved, STORED, saved), saved);
+});
