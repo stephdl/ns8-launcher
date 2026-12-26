@@ -156,6 +156,139 @@
         </div>
       </cv-column>
     </cv-row>
+    <!-- launcher health -->
+    <template v-if="host">
+      <cv-row>
+        <cv-column class="page-subtitle">
+          <h4>{{ $t("status.launcher_health") }}</h4>
+        </cv-column>
+      </cv-row>
+      <cv-row v-if="error.getHealth">
+        <cv-column>
+          <NsInlineNotification
+            kind="error"
+            :title="$t('action.get-health')"
+            :description="error.getHealth"
+            :showCloseButton="false"
+          />
+        </cv-column>
+      </cv-row>
+      <cv-row v-if="error.getSettings">
+        <cv-column>
+          <NsInlineNotification
+            kind="error"
+            :title="$t('action.get-settings')"
+            :description="error.getSettings"
+            :showCloseButton="false"
+          />
+        </cv-column>
+      </cv-row>
+      <cv-row v-if="error.refreshApps">
+        <cv-column>
+          <NsInlineNotification
+            kind="error"
+            :title="$t('action.refresh-apps')"
+            :description="error.refreshApps"
+            :showCloseButton="false"
+          />
+        </cv-column>
+      </cv-row>
+      <cv-row v-if="warnings.length">
+        <cv-column>
+          <NsInlineNotification
+            v-for="warning in warnings"
+            :key="warning.id"
+            kind="warning"
+            :title="$t('status.warning_' + warning.id + '_title')"
+            :description="warningDescription(warning)"
+            :actionLabel="warningActionLabel(warning)"
+            @action="runWarningAction(warning)"
+            :showCloseButton="false"
+          />
+        </cv-column>
+      </cv-row>
+      <cv-row>
+        <cv-column>
+          <div
+            class="card-grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4"
+          >
+            <NsInfoCard
+              light
+              :title="
+                healthReady
+                  ? String(health.apps.total - health.apps.hidden)
+                  : '-'
+              "
+              :description="
+                $t('status.apps_shown', {
+                  hidden: healthReady ? health.apps.hidden : '-',
+                })
+              "
+              :icon="Apps32"
+              :loading="loading.getHealth && !health"
+              class="min-height-card"
+            >
+              <template slot="content">
+                <NsButton
+                  kind="ghost"
+                  :icon="ArrowRight20"
+                  @click="goToAppPage(instanceName, 'apps')"
+                >
+                  {{ $t("status.go_to_apps") }}
+                </NsButton>
+              </template>
+            </NsInfoCard>
+            <NsInfoCard
+              light
+              :title="healthReady ? ageText : '-'"
+              :description="$t('status.last_refresh')"
+              :icon="Time32"
+              :loading="loading.getHealth && !health"
+              class="min-height-card"
+            >
+              <template slot="content">
+                <NsButton
+                  kind="ghost"
+                  :icon="Renew20"
+                  :loading="loading.refreshApps"
+                  :disabled="
+                    loading.refreshApps ||
+                    isWaitingForPage ||
+                    isWaitingForServices
+                  "
+                  @click="refreshApps"
+                >
+                  {{ $t("apps.refresh") }}
+                </NsButton>
+              </template>
+            </NsInfoCard>
+            <NsInfoCard
+              light
+              :title="
+                login === 'public' ? $t('status.access_public') : ldapDomain
+              "
+              :description="loginDescription"
+              :icon="Locked32"
+              :loading="login === 'checking' && !error.listGroups"
+              :isErrorShown="!!error.listGroups"
+              :errorTitle="$t('action.list-groups')"
+              :errorDescription="error.listGroups"
+              class="min-height-card"
+            >
+              <template slot="content">
+                <NsButton
+                  kind="ghost"
+                  :icon="ArrowRight20"
+                  @click="goToAppPage(instanceName, 'settings')"
+                >
+                  {{ $t("status.go_to_settings") }}
+                </NsButton>
+              </template>
+            </NsInfoCard>
+          </div>
+        </cv-column>
+      </cv-row>
+    </template>
     <!-- services -->
     <cv-row>
       <cv-column class="page-subtitle">
@@ -275,7 +408,7 @@
       :visible="isShownRestartModuleModal"
       :node="status.node"
       @hide="isShownRestartModuleModal = false"
-      @restarted="waitForServices"
+      @restarted="onRestarted"
     />
   </cv-grid>
 </template>
@@ -290,12 +423,23 @@ import {
   PageTitleService,
 } from "@nethserver/ns8-ui-lib";
 import RestartModuleModal from "@/components/RestartModuleModal.vue";
-import ModuleTask from "@/mixins/moduleTask";
+import LauncherSettings from "@/mixins/LauncherSettings";
 import { servicesToShow } from "@/servicesToShow";
+import {
+  healthWarnings,
+  listAge,
+  loginState,
+  namesVisibleToNobody,
+} from "@/launcherHealth";
+import Apps32 from "@carbon/icons-vue/es/apps/32";
+import Renew20 from "@carbon/icons-vue/es/renew/20";
 
 // launcher can still be starting when the restart task ends
 const STATUS_WAIT_MS = 30000;
 const STATUS_RETRY_MS = 3000;
+
+// ldapclient sets no connect timeout, so list-groups can hang. It takes 1.5 s
+const GROUPS_WAIT_MS = 15000;
 
 export default {
   name: "Status",
@@ -306,7 +450,7 @@ export default {
     IconService,
     UtilService,
     PageTitleService,
-    ModuleTask,
+    LauncherSettings,
   ],
 
   pageTitle() {
@@ -334,17 +478,36 @@ export default {
       statusTimeout: 0,
       backupRepositories: [],
       backups: [],
+      Apps32,
+      Renew20,
+      health: null,
+      healthReadAt: 0,
+      isWaitingForPage: false,
+      pageDeadline: 0,
+      pageTimeout: 0,
+      authMode: "",
+      ldapDomain: "",
+      ldapDomainList: [],
+      groups: null,
+      isGroupsNoAnswer: false,
+      groupsTimeout: 0,
+      isSettingsRead: false,
       loading: {
         getStatus: false,
         listBackupRepositories: false,
         listBackups: false,
         getConfiguration: false,
+        getHealth: false,
+        refreshApps: false,
       },
       error: {
         getStatus: "",
         listBackupRepositories: "",
         listBackups: "",
         getConfiguration: "",
+        getHealth: "",
+        listGroups: "",
+        refreshApps: "",
       },
     };
   },
@@ -371,6 +534,54 @@ export default {
     servicesList() {
       return servicesToShow(this.status.services, this.host);
     },
+    healthReady() {
+      return !!this.health && this.health.configured;
+    },
+    ageText() {
+      const age = listAge(this.health.refresh.updated, this.healthReadAt);
+      return this.$tc(age.key, age.count, {
+        minutes: age.count,
+        hours: age.count,
+      });
+    },
+    login() {
+      // Nothing to say about the login before the configuration is read
+      if (!this.authMode) {
+        return "checking";
+      }
+      return loginState({
+        authMode: this.authMode,
+        domain: this.ldapDomain,
+        domainList: this.ldapDomainList,
+        groups: this.groups,
+        noAnswer: this.isGroupsNoAnswer,
+      });
+    },
+    loginDescription() {
+      if (this.login === "public") {
+        return this.$t("status.access_public_description");
+      }
+      if (this.login === "ok") {
+        return this.$tc("status.access_domain_ok", this.groups.length, {
+          count: this.groups.length,
+        });
+      }
+      return this.$t("status.access_domain_" + this.login);
+    },
+    namesVisibleToNobody() {
+      if (this.login !== "ok" || !this.isSettingsRead) {
+        return [];
+      }
+      return namesVisibleToNobody(this.settings, this.discovered, this.groups);
+    },
+    warnings() {
+      return healthWarnings({
+        health: this.health,
+        login: this.login,
+        nobody: this.namesVisibleToNobody,
+        waitingForPage: this.isWaitingForPage,
+      });
+    },
     i18nImageColumns() {
       return this.imageColumns.map((column) => this.$t("status." + column));
     },
@@ -396,8 +607,12 @@ export default {
     // A read still running must not plan another one
     this.statusDeadline = 0;
     clearTimeout(this.statusTimeout);
+    this.pageDeadline = 0;
+    clearTimeout(this.pageTimeout);
+    clearTimeout(this.groupsTimeout);
   },
   created() {
+    this.getHealth();
     this.getConfiguration();
     this.getStatus();
     this.listBackupRepositories();
@@ -420,7 +635,14 @@ export default {
         action: "get-configuration",
         completed: (output) => {
           this.host = output.host;
+          this.authMode = output.auth_mode;
+          this.ldapDomain = output.ldap_domain;
+          this.ldapDomainList = output.ldap_domain_list;
           this.loading.getConfiguration = false;
+          if (this.host && this.isDomainKnown()) {
+            this.listGroups();
+            this.getSettings();
+          }
         },
         aborted: showError,
         failed: showError,
@@ -442,6 +664,154 @@ export default {
         aborted: showError,
         failed: showError,
       });
+    },
+    isDomainKnown() {
+      return (
+        this.authMode === "ldap" &&
+        this.ldapDomainList.includes(this.ldapDomain)
+      );
+    },
+    // Hook of the LauncherSettings mixin, only called when the read succeeds
+    onSettingsLoaded() {
+      this.isSettingsRead = true;
+    },
+    async getHealth() {
+      this.loading.getHealth = true;
+      this.error.getHealth = "";
+      const showError = (message) => {
+        if (Date.now() < this.pageDeadline) {
+          this.retryHealth();
+          return;
+        }
+        this.health = null;
+        this.error.getHealth = message;
+        this.loading.getHealth = false;
+        this.isWaitingForPage = false;
+      };
+      await this.runModuleTask({
+        action: "get-health",
+        completed: (output) => {
+          this.health = output;
+          this.healthReadAt = Date.now();
+          this.loading.getHealth = false;
+          if (
+            output.configured &&
+            !output.page_answers &&
+            Date.now() < this.pageDeadline
+          ) {
+            this.retryHealth();
+          } else {
+            this.isWaitingForPage = false;
+          }
+        },
+        aborted: showError,
+        failed: showError,
+      });
+    },
+    retryHealth() {
+      clearTimeout(this.pageTimeout);
+      this.pageTimeout = setTimeout(this.getHealth, STATUS_RETRY_MS);
+    },
+    async listGroups() {
+      this.error.listGroups = "";
+      this.groupsTimeout = setTimeout(
+        () => (this.isGroupsNoAnswer = true),
+        GROUPS_WAIT_MS
+      );
+      await this.runModuleTask({
+        action: "list-groups",
+        completed: (output) => {
+          clearTimeout(this.groupsTimeout);
+          this.groups = output.groups;
+        },
+        aborted: () => {
+          clearTimeout(this.groupsTimeout);
+          this.isGroupsNoAnswer = true;
+        },
+        // No task, so the domain is not to blame
+        failed: (message) => {
+          clearTimeout(this.groupsTimeout);
+          this.error.listGroups = message;
+        },
+      });
+    },
+    async refreshApps() {
+      this.loading.refreshApps = true;
+      this.error.refreshApps = "";
+      const readAgain = () => {
+        this.loading.refreshApps = false;
+        this.getHealth();
+        // A failed launcher-refresh card would stay otherwise
+        this.readServicesOnce();
+        if (this.isDomainKnown()) {
+          this.getSettings();
+        }
+      };
+      const showError = (message) => {
+        this.error.refreshApps = message;
+        readAgain();
+      };
+      await this.runModuleTask({
+        action: "refresh-apps",
+        isNotificationHidden: false,
+        completed: readAgain,
+        aborted: showError,
+        failed: showError,
+      });
+    },
+    async readServicesOnce() {
+      const showError = (message) => (this.error.getStatus = message);
+      await this.runModuleTask({
+        action: "get-status",
+        completed: (output) => {
+          this.error.getStatus = "";
+          this.status = { ...this.status, services: output.services };
+        },
+        aborted: showError,
+        failed: showError,
+      });
+    },
+    warningDescription({ id, timerStopped }) {
+      if (timerStopped) {
+        return this.$t("status.warning_timer_stopped_description");
+      }
+      const params = {};
+      if (id === "domain_down") {
+        params.domain = this.ldapDomain;
+      } else if (id === "missing_groups") {
+        params.domain = this.ldapDomain;
+        params.apps = this.namesVisibleToNobody.join(", ");
+      } else if (id === "stale_list") {
+        params.age = this.ageText;
+      } else if (id === "failed_nodes") {
+        params.nodes = this.health.refresh.failed_nodes
+          .map((node) => this.$t("status.node") + " " + node)
+          .join(", ");
+      }
+      return this.$t("status.warning_" + id + "_description", params);
+    },
+    warningActionLabel({ id }) {
+      const labels = {
+        domain_missing: "status.go_to_settings",
+        domain_down: "status.go_to_domains",
+        missing_groups: "status.go_to_apps",
+      };
+      return labels[id] ? this.$t(labels[id]) : "";
+    },
+    runWarningAction({ id }) {
+      if (id === "domain_down") {
+        this.core.$router.push("/domains");
+      } else {
+        const page = id === "missing_groups" ? "apps" : "settings";
+        this.goToAppPage(this.instanceName, page);
+      }
+    },
+    onRestarted() {
+      this.waitForServices();
+      this.isWaitingForPage = true;
+      this.pageDeadline = Date.now() + STATUS_WAIT_MS;
+      clearTimeout(this.pageTimeout);
+      this.getHealth();
     },
     waitForServices() {
       this.isWaitingForServices = true;

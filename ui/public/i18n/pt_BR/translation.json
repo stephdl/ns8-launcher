@@ -31,7 +31,34 @@
         "all_services_running": "Todos os serviços estão em execução",
         "service_failed": "Com falha",
         "no_images": "Nenhuma imagem",
-        "go_to_node_details": "Ver detalhes do nó"
+        "go_to_node_details": "Ver detalhes do nó",
+        "launcher_health": "Integridade do launcher",
+        "apps_shown": "Aplicativos na página do launcher. {hidden} ocultos",
+        "go_to_apps": "Ir para os aplicativos",
+        "last_refresh": "Última atualização da lista de aplicativos",
+        "refresh_never": "Nunca",
+        "refresh_minutes_ago": "Há menos de 1 min | Há 1 min | Há {minutes} min",
+        "refresh_hours_ago": "Há 1 hora | Há {hours} horas",
+        "access_public": "Público",
+        "access_public_description": "Sem login. Cada visitante vê todos os aplicativos",
+        "access_domain_ok": "Login obrigatório. O domínio de usuários responde, 1 grupo | Login obrigatório. O domínio de usuários responde, {count} grupos",
+        "access_domain_down": "Login obrigatório. O domínio de usuários não responde",
+        "access_domain_missing": "Login obrigatório. O domínio de usuários não existe mais",
+        "go_to_settings": "Ir para as configurações",
+        "go_to_domains": "Ir para Domínios e usuários",
+        "warning_page_down_title": "A página do launcher não responde",
+        "warning_page_down_description": "Os usuários não conseguem abri-la. Reinicie o aplicativo e verifique os logs.",
+        "warning_domain_missing_title": "O domínio de usuários não existe mais",
+        "warning_domain_missing_description": "Os usuários não conseguem fazer login na página do launcher. Escolha outro domínio de usuários em Configurações.",
+        "warning_domain_down_title": "O domínio de usuários não responde",
+        "warning_domain_down_description": "Os usuários não conseguem fazer login na página do launcher. Verifique o domínio de usuários {domain}.",
+        "warning_missing_groups_title": "Alguns aplicativos ou links não são visíveis para ninguém",
+        "warning_missing_groups_description": "Os grupos deles não estão na lista de grupos de {domain}: {apps}. Verifique os grupos permitidos.",
+        "warning_stale_list_title": "A lista de aplicativos não está sendo atualizada",
+        "warning_stale_list_description": "Última atualização: {age}. Aplicativos novos e removidos podem não aparecer na página do launcher.",
+        "warning_failed_nodes_title": "A lista de aplicativos pode estar desatualizada",
+        "warning_failed_nodes_description": "Estes nós não responderam na última atualização: {nodes}. Os últimos aplicativos conhecidos deles continuam na página.",
+        "warning_timer_stopped_description": "A atualização de hora em hora está parada. Salve novamente a página Configurações para iniciá-la."
     },
     "error": {
         "403": "Operação não autorizada",
@@ -63,7 +90,8 @@
         "refresh-apps": "Atualizar aplicativos",
         "list-groups": "Listar grupos",
         "list-user-domains": "Listar domínios de usuários",
-        "get-fqdn": "Obter FQDN"
+        "get-fqdn": "Obter FQDN",
+        "get-health": "Obter a integridade do launcher"
     },
     "task": {
         "cannot_create_task": "Não foi possível criar a tarefa {action}"

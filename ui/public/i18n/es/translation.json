@@ -69,7 +69,34 @@
         "not_configured": "No configurado",
         "open_webapp": "Abrir launcher",
         "configure": "Configurar",
-        "go_to_node_details": "Ir a los detalles del nodo"
+        "go_to_node_details": "Ir a los detalles del nodo",
+        "launcher_health": "Salud del launcher",
+        "apps_shown": "Aplicaciones en la página del launcher. {hidden} ocultas",
+        "go_to_apps": "Ir a las aplicaciones",
+        "last_refresh": "Última actualización de la lista de aplicaciones",
+        "refresh_never": "Nunca",
+        "refresh_minutes_ago": "Hace menos de 1 min | Hace 1 min | Hace {minutes} min",
+        "refresh_hours_ago": "Hace 1 hora | Hace {hours} horas",
+        "access_public": "Público",
+        "access_public_description": "Sin inicio de sesión. Cada visitante ve todas las aplicaciones",
+        "access_domain_ok": "Inicio de sesión obligatorio. El dominio de usuarios responde, 1 grupo | Inicio de sesión obligatorio. El dominio de usuarios responde, {count} grupos",
+        "access_domain_down": "Inicio de sesión obligatorio. El dominio de usuarios no responde",
+        "access_domain_missing": "Inicio de sesión obligatorio. El dominio de usuarios ya no existe",
+        "go_to_settings": "Ir a los ajustes",
+        "go_to_domains": "Ir a Dominios y usuarios",
+        "warning_page_down_title": "La página del launcher no responde",
+        "warning_page_down_description": "Los usuarios no pueden abrirla. Reinicie la aplicación y revise los registros.",
+        "warning_domain_missing_title": "El dominio de usuarios ya no existe",
+        "warning_domain_missing_description": "Los usuarios no pueden iniciar sesión en la página del launcher. Elija otro dominio de usuarios en Ajustes.",
+        "warning_domain_down_title": "El dominio de usuarios no responde",
+        "warning_domain_down_description": "Los usuarios no pueden iniciar sesión en la página del launcher. Revise el dominio de usuarios {domain}.",
+        "warning_missing_groups_title": "Algunas aplicaciones o enlaces no son visibles para nadie",
+        "warning_missing_groups_description": "Sus grupos no están en la lista de grupos de {domain}: {apps}. Revise sus grupos permitidos.",
+        "warning_stale_list_title": "La lista de aplicaciones no se actualiza",
+        "warning_stale_list_description": "Última actualización: {age}. Las aplicaciones nuevas y eliminadas pueden no aparecer en la página del launcher.",
+        "warning_failed_nodes_title": "La lista de aplicaciones puede estar desactualizada",
+        "warning_failed_nodes_description": "Estos nodos no respondieron en la última actualización: {nodes}. Sus últimas aplicaciones conocidas siguen en la página.",
+        "warning_timer_stopped_description": "La actualización cada hora está detenida. Guarde de nuevo la página de Ajustes para iniciarla."
     },
     "about": {
         "title": "Acerca de"
@@ -88,7 +115,8 @@
         "refresh-apps": "Actualizar aplicaciones",
         "list-groups": "Listar grupos",
         "list-user-domains": "Listar dominios de usuarios",
-        "get-fqdn": "Obtener FQDN"
+        "get-fqdn": "Obtener FQDN",
+        "get-health": "Obtener el estado de salud del launcher"
     },
     "task": {
         "cannot_create_task": "No se puede crear la tarea {action}"
