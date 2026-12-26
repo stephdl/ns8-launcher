@@ -143,7 +143,8 @@
         "list-groups": "Gruppen auflisten",
         "list-user-domains": "Benutzerdomains auflisten",
         "get-fqdn": "FQDN abrufen",
-        "get-health": "Zustand des Launchers abrufen"
+        "get-health": "Zustand des Launchers abrufen",
+        "get-domain-user": "Domain-Benutzer abrufen"
     },
     "task": {
         "cannot_create_task": "Aufgabe {action} kann nicht erstellt werden"
@@ -213,5 +214,33 @@
         "link_name": "Name",
         "link_url": "URL",
         "no_links": "Keine externen Links"
+    },
+    "access": {
+        "title": "Zugriffsprüfung",
+        "description": "Sehen, welche Anwendungen ein Benutzer auf der Launcher-Seite findet, und warum",
+        "user": "Benutzername",
+        "check": "Prüfen",
+        "user_not_found": "Kein Benutzer mit diesem Namen in {domain}",
+        "user_helper": "Gruppenänderungen wirken für angemeldete Benutzer erst bei der nächsten Anmeldung. Mit „7 Tage angemeldet bleiben“ innerhalb einer Stunde.",
+        "user_groups": "Gruppen dieses Benutzers",
+        "no_groups": "Keine Gruppe",
+        "summary": "Sieht {visible} von {total} Anwendungen und Links",
+        "column_name": "Name",
+        "column_host": "Host",
+        "column_result": "Ergebnis",
+        "column_reason": "Grund",
+        "link": "Link",
+        "visible": "Sichtbar",
+        "not_visible": "Nicht sichtbar",
+        "reason_everyone": "Keine Gruppenbeschränkung",
+        "reason_member": "Mitglied von {groups}",
+        "reason_not_member": "Kein Mitglied von {groups}",
+        "reason_hidden": "Auf der Seite „Apps“ ausgeblendet",
+        "locked_title": "Dieses Konto ist gesperrt",
+        "locked_description": "Es kann sich nicht auf der Launcher-Seite anmelden. Entsperren Sie es unter „Domains und Benutzer“.",
+        "not_configured_title": "Der Launcher ist nicht konfiguriert",
+        "not_configured_description": "Legen Sie zuerst seinen Hostnamen fest.",
+        "public_title": "Alle Besucher sehen dieselben Anwendungen",
+        "public_description": "Der Launcher ist öffentlich: Es gibt keine Anmeldung und keinen Gruppenfilter."
     }
 }

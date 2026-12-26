@@ -139,7 +139,8 @@
         "list-groups": "Elenca gruppi",
         "list-user-domains": "Elenca domini utenti",
         "get-fqdn": "Visualizza FQDN",
-        "get-health": "Visualizza stato di salute del launcher"
+        "get-health": "Visualizza stato di salute del launcher",
+        "get-domain-user": "Leggi utente del dominio"
     },
     "task": {
         "cannot_create_task": "Impossibile eseguire task {action}"
@@ -213,5 +214,33 @@
         "link_name": "Nome",
         "link_url": "URL",
         "no_links": "Nessun link esterno"
+    },
+    "access": {
+        "title": "Verifica accesso",
+        "description": "Scopri quali applicazioni un utente trova sulla pagina launcher, e perché",
+        "user": "Nome utente",
+        "check": "Verifica",
+        "user_not_found": "Nessun utente con questo nome in {domain}",
+        "user_helper": "Le modifiche ai gruppi raggiungono un utente connesso al prossimo accesso. Con \"Resta connesso per 7 giorni\", entro un'ora.",
+        "user_groups": "Gruppi di questo utente",
+        "no_groups": "Nessun gruppo",
+        "summary": "Vede {visible} di {total} applicazioni e link",
+        "column_name": "Nome",
+        "column_host": "Host",
+        "column_result": "Risultato",
+        "column_reason": "Motivo",
+        "link": "Link",
+        "visible": "Visibile",
+        "not_visible": "Non visibile",
+        "reason_everyone": "Nessuna restrizione di gruppo",
+        "reason_member": "Membro di {groups}",
+        "reason_not_member": "Non è membro di {groups}",
+        "reason_hidden": "Nascosta nella pagina App",
+        "locked_title": "Questo account è bloccato",
+        "locked_description": "Non può accedere alla pagina launcher. Sbloccalo in Domini e utenti.",
+        "not_configured_title": "Il launcher non è configurato",
+        "not_configured_description": "Imposta prima il suo nome host.",
+        "public_title": "Tutti i visitatori vedono le stesse applicazioni",
+        "public_description": "Il launcher è pubblico: non c'è login né filtro per gruppo."
     }
 }

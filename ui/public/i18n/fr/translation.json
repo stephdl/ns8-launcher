@@ -141,7 +141,8 @@
     "list-groups": "Lister les groupes",
     "list-user-domains": "Lister les domaines utilisateurs",
     "get-fqdn": "Lire le FQDN",
-    "get-health": "Lire la santé du launcher"
+    "get-health": "Lire la santé du launcher",
+    "get-domain-user": "Lire l'utilisateur du domaine"
   },
   "error": {
     "error": "Erreur",
@@ -213,5 +214,33 @@
     "link_name": "Nom",
     "link_url": "URL",
     "no_links": "Aucun lien externe"
+  },
+  "access": {
+    "title": "Contrôle d'accès",
+    "description": "Voir quelles applications un utilisateur trouve sur la page launcher, et pourquoi",
+    "user": "Nom d'utilisateur",
+    "check": "Vérifier",
+    "user_not_found": "Aucun utilisateur de ce nom dans {domain}",
+    "user_helper": "Un changement de groupe atteint un utilisateur connecté à sa prochaine connexion. Avec « Rester connecté pendant 7 jours », en moins d'une heure.",
+    "user_groups": "Groupes de cet utilisateur",
+    "no_groups": "Aucun groupe",
+    "summary": "Voit {visible} applications et liens sur {total}",
+    "column_name": "Nom",
+    "column_host": "Hôte",
+    "column_result": "Résultat",
+    "column_reason": "Raison",
+    "link": "Lien",
+    "visible": "Visible",
+    "not_visible": "Non visible",
+    "reason_everyone": "Aucune restriction de groupe",
+    "reason_member": "Membre de {groups}",
+    "reason_not_member": "N'est pas membre de {groups}",
+    "reason_hidden": "Masquée dans la page Applications",
+    "locked_title": "Ce compte est verrouillé",
+    "locked_description": "Il ne peut pas se connecter à la page launcher. Déverrouillez-le dans Domaines et utilisateurs.",
+    "not_configured_title": "Le launcher n'est pas configuré",
+    "not_configured_description": "Définissez d'abord son nom d'hôte.",
+    "public_title": "Tous les visiteurs voient les mêmes applications",
+    "public_description": "Le launcher est public : il n'y a ni connexion ni filtre par groupe."
   }
 }

@@ -92,7 +92,8 @@
         "list-groups": "Listar grupos",
         "list-user-domains": "Listar domínios de usuários",
         "get-fqdn": "Obter FQDN",
-        "get-health": "Obter a integridade do launcher"
+        "get-health": "Obter a integridade do launcher",
+        "get-domain-user": "Obter usuário do domínio"
     },
     "task": {
         "cannot_create_task": "Não foi possível criar a tarefa {action}"
@@ -213,5 +214,33 @@
         "link_name": "Nome",
         "link_url": "URL",
         "no_links": "Nenhum link externo"
+    },
+    "access": {
+        "title": "Verificação de acesso",
+        "description": "Veja quais aplicativos um usuário encontra na página do launcher, e por quê",
+        "user": "Nome de usuário",
+        "check": "Verificar",
+        "user_not_found": "Não há usuário com este nome em {domain}",
+        "user_helper": "Mudanças de grupo chegam a um usuário conectado no próximo login. Com \"Manter conectado\", em até uma hora.",
+        "user_groups": "Grupos deste usuário",
+        "no_groups": "Nenhum grupo",
+        "summary": "Vê {visible} de {total} aplicativos e links",
+        "column_name": "Nome",
+        "column_host": "Host",
+        "column_result": "Resultado",
+        "column_reason": "Motivo",
+        "link": "Link",
+        "visible": "Visível",
+        "not_visible": "Não visível",
+        "reason_everyone": "Sem restrição de grupo",
+        "reason_member": "Membro de {groups}",
+        "reason_not_member": "Não é membro de {groups}",
+        "reason_hidden": "Oculto na página Aplicativos",
+        "locked_title": "Esta conta está bloqueada",
+        "locked_description": "Ela não pode fazer login na página do launcher. Desbloqueie em Domínios e usuários.",
+        "not_configured_title": "O launcher não está configurado",
+        "not_configured_description": "Defina primeiro o nome de host.",
+        "public_title": "Todos os visitantes veem os mesmos aplicativos",
+        "public_description": "O launcher é público: não há login nem filtro por grupo."
     }
 }

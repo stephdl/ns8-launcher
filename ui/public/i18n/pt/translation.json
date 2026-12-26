@@ -143,7 +143,8 @@
         "list-groups": "Listar grupos",
         "list-user-domains": "Listar domínios de utilizadores",
         "get-fqdn": "Obter FQDN",
-        "get-health": "Obter o estado de saúde do launcher"
+        "get-health": "Obter o estado de saúde do launcher",
+        "get-domain-user": "Obter utilizador do domínio"
     },
     "task": {
         "cannot_create_task": "Não é possível criar a tarefa {action}"
@@ -213,5 +214,33 @@
         "link_name": "Nome",
         "link_url": "URL",
         "no_links": "Sem ligações externas"
+    },
+    "access": {
+        "title": "Verificação de acesso",
+        "description": "Veja que aplicações um utilizador encontra na página do launcher, e porquê",
+        "user": "Nome de utilizador",
+        "check": "Verificar",
+        "user_not_found": "Não existe nenhum utilizador com este nome em {domain}",
+        "user_helper": "As alterações de grupo chegam a um utilizador com sessão iniciada no próximo início de sessão. Com \"Manter sessão iniciada\", no prazo de uma hora.",
+        "user_groups": "Grupos deste utilizador",
+        "no_groups": "Nenhum grupo",
+        "summary": "Vê {visible} de {total} aplicações e ligações",
+        "column_name": "Nome",
+        "column_host": "Anfitrião",
+        "column_result": "Resultado",
+        "column_reason": "Motivo",
+        "link": "Ligação",
+        "visible": "Visível",
+        "not_visible": "Não visível",
+        "reason_everyone": "Sem restrição de grupo",
+        "reason_member": "Membro de {groups}",
+        "reason_not_member": "Não é membro de {groups}",
+        "reason_hidden": "Oculta na página Aplicações",
+        "locked_title": "Esta conta está bloqueada",
+        "locked_description": "Não pode iniciar sessão na página do launcher. Desbloqueie-a em Domínios e utilizadores.",
+        "not_configured_title": "O launcher não está configurado",
+        "not_configured_description": "Defina primeiro o seu nome de anfitrião.",
+        "public_title": "Todos os visitantes veem as mesmas aplicações",
+        "public_description": "O launcher é público: não há início de sessão nem filtro por grupo."
     }
 }

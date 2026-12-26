@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
-function isHidden(app, override) {
+export function isHidden(app, override) {
   return "hidden" in override ? override.hidden : !!app.default_hidden;
 }
 

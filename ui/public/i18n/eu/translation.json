@@ -143,7 +143,8 @@
         "list-groups": "Zerrendatu taldeak",
         "list-user-domains": "Zerrendatu erabiltzaile-domeinuak",
         "get-fqdn": "Lortu FQDN",
-        "get-health": "Lortu launcherraren osasuna"
+        "get-health": "Lortu launcherraren osasuna",
+        "get-domain-user": "Lortu domeinuko erabiltzailea"
     },
     "task": {
         "cannot_create_task": "Ezin da zeregina {action} sortu"
@@ -213,5 +214,33 @@
         "link_name": "Izena",
         "link_url": "URLa",
         "no_links": "Kanpoko estekarik ez"
+    },
+    "access": {
+        "title": "Sarbide-egiaztapena",
+        "description": "Ikusi erabiltzaile batek zer aplikazio aurkitzen dituen launcher orrian, eta zergatik",
+        "user": "Erabiltzaile-izena",
+        "check": "Egiaztatu",
+        "user_not_found": "Ez dago izen hori duen erabiltzailerik {domain} domeinuan",
+        "user_helper": "Talde-aldaketak hurrengo saio-hasieran iristen zaizkio saioa hasita duen erabiltzaileari. \"Mantendu saioa hasita\" aukerarekin, ordubeteko epean.",
+        "user_groups": "Erabiltzaile honen taldeak",
+        "no_groups": "Talderik ez",
+        "summary": "{total} aplikazio eta estekatik {visible} ikusten ditu",
+        "column_name": "Izena",
+        "column_host": "Ostalaria",
+        "column_result": "Emaitza",
+        "column_reason": "Arrazoia",
+        "link": "Esteka",
+        "visible": "Ikusgai",
+        "not_visible": "Ez dago ikusgai",
+        "reason_everyone": "Talde-murrizketarik ez",
+        "reason_member": "{groups} taldeko kidea",
+        "reason_not_member": "Ez da {groups} taldeko kidea",
+        "reason_hidden": "Aplikazioak orrian ezkutatuta",
+        "locked_title": "Kontu hau blokeatuta dago",
+        "locked_description": "Ezin du saiorik hasi launcher orrian. Desblokeatu Domeinuak eta erabiltzaileak atalean.",
+        "not_configured_title": "Launcher-a ez dago konfiguratuta",
+        "not_configured_description": "Ezarri lehenik haren ostalari-izena.",
+        "public_title": "Bisitari guztiek aplikazio berak ikusten dituzte",
+        "public_description": "Launcher-a publikoa da: ez dago saio-hasierarik ez talde-iragazkirik."
     }
 }
