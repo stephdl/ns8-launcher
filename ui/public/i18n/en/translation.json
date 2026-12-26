@@ -133,7 +133,8 @@
     "list-groups": "List groups",
     "list-user-domains": "List user domains",
     "get-fqdn": "Get FQDN",
-    "get-health": "Get launcher health"
+    "get-health": "Get launcher health",
+    "get-domain-user": "Get domain user"
   },
   "error": {
     "error": "Error",
@@ -213,5 +214,33 @@
     "link_name": "Name",
     "link_url": "URL",
     "no_links": "No external links"
+  },
+  "access": {
+    "title": "Access check",
+    "description": "See which applications a user finds on the launcher page, and why",
+    "user": "User name",
+    "check": "Check",
+    "user_not_found": "No user with this name in {domain}",
+    "user_helper": "Group changes reach a logged in user at the next login. With \"Keep me logged in\", within one hour.",
+    "user_groups": "Groups of this user",
+    "no_groups": "No group",
+    "summary": "Sees {visible} of {total} applications and links",
+    "column_name": "Name",
+    "column_host": "Host",
+    "column_result": "Result",
+    "column_reason": "Reason",
+    "link": "Link",
+    "visible": "Visible",
+    "not_visible": "Not visible",
+    "reason_everyone": "No group restriction",
+    "reason_member": "Member of {groups}",
+    "reason_not_member": "Not a member of {groups}",
+    "reason_hidden": "Hidden in the Apps page",
+    "locked_title": "This account is locked",
+    "locked_description": "It cannot log in to the launcher page. Unlock it in Domains and users.",
+    "not_configured_title": "The launcher is not configured",
+    "not_configured_description": "Set its host name first.",
+    "public_title": "Every visitor sees the same applications",
+    "public_description": "The launcher is public: there is no login and no group filter."
   }
 }

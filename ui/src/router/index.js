@@ -9,6 +9,7 @@ import Settings from "../views/Settings.vue";
 import Apps from "../views/Apps.vue";
 import Appearance from "../views/Appearance.vue";
 import Support from "../views/Support.vue";
+import AccessCheck from "../views/AccessCheck.vue";
 
 Vue.use(VueRouter);
 
@@ -28,6 +29,11 @@ const routes = [
     path: "/apps",
     name: "Apps",
     component: Apps,
+  },
+  {
+    path: "/access-check",
+    name: "AccessCheck",
+    component: AccessCheck,
   },
   {
     path: "/appearance",
