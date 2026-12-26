@@ -6,6 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  linkIndex,
   mergeContacts,
   withLink,
   withoutLink,
@@ -52,6 +53,24 @@ test("the stored list never changes", () => {
   withLink(stored, 0, C);
   withoutLink(stored, 0);
   assert.deepEqual(stored, before);
+});
+
+test("a link at the same place keeps its index", () => {
+  assert.equal(linkIndex(structuredClone([A, B]), 1, B), 1);
+});
+
+test("a link added before it gives the new index", () => {
+  assert.equal(linkIndex([C, A, B], 0, A), 1);
+});
+
+test("a changed or deleted link is not found", () => {
+  assert.equal(linkIndex([A, { ...B, url: "https://new.test" }], 1, B), -1);
+  assert.equal(linkIndex([{ ...A, groups: [] }], 0, A), -1);
+  assert.equal(linkIndex([A], 1, B), -1);
+});
+
+test("of two identical links, the clicked one is taken", () => {
+  assert.equal(linkIndex([A, B, A], 2, A), 2);
 });
 
 test("the first load takes the stored contacts", () => {

@@ -186,7 +186,12 @@
         "new_category": "Nova categoria",
         "add_category": "Adicionar categoria",
         "category_exists": "Esta categoria já existe",
-        "cannot_list_groups": "Não é possível listar os grupos do domínio de utilizadores"
+        "cannot_list_groups": "Não é possível listar os grupos do domínio de utilizadores",
+        "delete_category": "Eliminar categoria",
+        "delete_category_confirm": "Eliminar a categoria \"{name}\"?",
+        "category_apps_count": "Nenhuma aplicação a utiliza. | 1 aplicação utiliza-a. | {count} aplicações utilizam-na.",
+        "category_links_count": "Nenhuma ligação a utiliza. | 1 ligação utiliza-a. | {count} ligações utilizam-na.",
+        "delete_category_effect": "As aplicações e ligações que a utilizam mantêm-se, sem categoria."
     },
     "appearance": {
         "title": "Aspeto",
@@ -213,7 +218,9 @@
         "edit_link": "Editar ligação",
         "link_name": "Nome",
         "link_url": "URL",
-        "no_links": "Sem ligações externas"
+        "no_links": "Sem ligações externas",
+        "delete_link": "Eliminar ligação",
+        "delete_link_confirm": "Eliminar a ligação \"{name}\"?"
     },
     "access": {
         "title": "Verificação de acesso",
