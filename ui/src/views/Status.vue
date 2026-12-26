@@ -297,7 +297,6 @@
 </template>
 
 <script>
-import to from "await-to-js";
 import { mapState } from "vuex";
 import {
   QueryParamService,
@@ -306,6 +305,7 @@ import {
   UtilService,
   PageTitleService,
 } from "@nethserver/ns8-ui-lib";
+import ModuleTask from "@/mixins/moduleTask";
 
 export default {
   name: "Status",
@@ -315,7 +315,9 @@ export default {
     IconService,
     UtilService,
     PageTitleService,
+    ModuleTask,
   ],
+
   pageTitle() {
     return this.$t("status.title") + " - " + this.appName;
   },
@@ -405,140 +407,54 @@ export default {
     async getConfiguration() {
       this.loading.getConfiguration = true;
       this.error.getConfiguration = "";
-      const taskAction = "get-configuration";
-      const eventId = this.getUuid();
-
-      // register to task error
-      this.core.$root.$once(
-        `${taskAction}-aborted-${eventId}`,
-        this.getConfigurationAborted
-      );
-
-      // register to task completion
-      this.core.$root.$once(
-        `${taskAction}-completed-${eventId}`,
-        this.getConfigurationCompleted
-      );
-
-      const res = await to(
-        this.createModuleTaskForApp(this.instanceName, {
-          action: taskAction,
-          extra: {
-            title: this.$t("action." + taskAction),
-            isNotificationHidden: true,
-            eventId,
-          },
-        })
-      );
-      const err = res[0];
-
-      if (err) {
-        console.error(`error creating task ${taskAction}`, err);
-        this.error.getConfiguration = this.getErrorMessage(err);
+      const showError = (message) => {
+        this.error.getConfiguration = message;
         this.loading.getConfiguration = false;
-        return;
-      }
-    },
-    getConfigurationAborted(taskResult, taskContext) {
-      console.error(`${taskContext.action} aborted`, taskResult);
-      this.error.getConfiguration = this.$t("error.generic_error");
-      this.loading.getConfiguration = false;
-    },
-    getConfigurationCompleted(taskContext, taskResult) {
-      const config = taskResult.output;
-      this.host = config.host;
-      this.loading.getConfiguration = false;
+      };
+      await this.runModuleTask({
+        action: "get-configuration",
+        completed: (output) => {
+          this.host = output.host;
+          this.loading.getConfiguration = false;
+        },
+        aborted: showError,
+        failed: showError,
+      });
     },
     async getStatus() {
       this.loading.getStatus = true;
       this.error.getStatus = "";
-      const taskAction = "get-status";
-      const eventId = this.getUuid();
-
-      // register to task error
-      this.core.$root.$once(
-        `${taskAction}-aborted-${eventId}`,
-        this.getStatusAborted
-      );
-
-      // register to task completion
-      this.core.$root.$once(
-        `${taskAction}-completed-${eventId}`,
-        this.getStatusCompleted
-      );
-
-      const res = await to(
-        this.createModuleTaskForApp(this.instanceName, {
-          action: taskAction,
-          extra: {
-            title: this.$t("action." + taskAction),
-            isNotificationHidden: true,
-            eventId,
-          },
-        })
-      );
-      const err = res[0];
-
-      if (err) {
-        console.error(`error creating task ${taskAction}`, err);
-        this.error.getStatus = this.getErrorMessage(err);
+      const showError = (message) => {
+        this.error.getStatus = message;
         this.loading.getStatus = false;
-        return;
-      }
-    },
-    getStatusAborted(taskResult, taskContext) {
-      console.error(`${taskContext.action} aborted`, taskResult);
-      this.error.getStatus = this.$t("error.generic_error");
-      this.loading.getStatus = false;
-    },
-    getStatusCompleted(taskContext, taskResult) {
-      this.status = taskResult.output;
-      this.loading.getStatus = false;
+      };
+      await this.runModuleTask({
+        action: "get-status",
+        completed: (output) => {
+          this.status = output;
+          this.loading.getStatus = false;
+        },
+        aborted: showError,
+        failed: showError,
+      });
     },
     async listBackupRepositories() {
       this.loading.listBackupRepositories = true;
       this.error.listBackupRepositories = "";
-      const taskAction = "list-backup-repositories";
-      const eventId = this.getUuid();
-
-      // register to task error
-      this.core.$root.$once(
-        `${taskAction}-aborted-${eventId}`,
-        this.listBackupRepositoriesAborted
-      );
-
-      // register to task completion
-      this.core.$root.$once(
-        `${taskAction}-completed-${eventId}`,
-        this.listBackupRepositoriesCompleted
-      );
-
-      const res = await to(
-        this.createClusterTaskForApp({
-          action: taskAction,
-          extra: {
-            title: this.$t("action." + taskAction),
-            isNotificationHidden: true,
-            eventId,
-          },
-        })
-      );
-      const err = res[0];
-
-      if (err) {
-        console.error(`error creating task ${taskAction}`, err);
-        this.error.listBackupRepositories = this.getErrorMessage(err);
+      const showError = (message) => {
+        this.error.listBackupRepositories = message;
         this.loading.listBackupRepositories = false;
-        return;
-      }
+      };
+      await this.runModuleTask({
+        target: "cluster",
+        action: "list-backup-repositories",
+        completed: this.listBackupRepositoriesCompleted,
+        aborted: showError,
+        failed: showError,
+      });
     },
-    listBackupRepositoriesAborted(taskResult, taskContext) {
-      console.error(`${taskContext.action} aborted`, taskResult);
-      this.error.listBackupRepositories = this.$t("error.generic_error");
-      this.loading.listBackupRepositories = false;
-    },
-    listBackupRepositoriesCompleted(taskContext, taskResult) {
-      let backupRepositories = taskResult.output.repositories.sort(
+    listBackupRepositoriesCompleted(output) {
+      let backupRepositories = output.repositories.sort(
         this.sortByProperty("name")
       );
       this.backupRepositories = backupRepositories;
@@ -548,47 +464,20 @@ export default {
     async listBackups() {
       this.loading.listBackups = true;
       this.error.listBackups = "";
-      const taskAction = "list-backups";
-      const eventId = this.getUuid();
-
-      // register to task error
-      this.core.$root.$once(
-        `${taskAction}-aborted-${eventId}`,
-        this.listBackupsAborted
-      );
-
-      // register to task completion
-      this.core.$root.$once(
-        `${taskAction}-completed-${eventId}`,
-        this.listBackupsCompleted
-      );
-
-      const res = await to(
-        this.createClusterTaskForApp({
-          action: taskAction,
-          extra: {
-            title: this.$t("action." + taskAction),
-            isNotificationHidden: true,
-            eventId,
-          },
-        })
-      );
-      const err = res[0];
-
-      if (err) {
-        console.error(`error creating task ${taskAction}`, err);
-        this.error.listBackups = this.getErrorMessage(err);
+      const showError = (message) => {
+        this.error.listBackups = message;
         this.loading.listBackups = false;
-        return;
-      }
+      };
+      await this.runModuleTask({
+        target: "cluster",
+        action: "list-backups",
+        completed: this.listBackupsCompleted,
+        aborted: showError,
+        failed: showError,
+      });
     },
-    listBackupsAborted(taskResult, taskContext) {
-      console.error(`${taskContext.action} aborted`, taskResult);
-      this.error.listBackups = this.$t("error.generic_error");
-      this.loading.listBackups = false;
-    },
-    listBackupsCompleted(taskContext, taskResult) {
-      let backups = taskResult.output.backups;
+    listBackupsCompleted(output) {
+      let backups = output.backups;
       backups.sort(this.sortByProperty("name"));
 
       // get repository name

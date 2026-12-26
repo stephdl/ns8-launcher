@@ -267,57 +267,55 @@ export default {
   },
   methods: {
     async getAuthMode() {
-      await this.runTask(
-        "get-configuration",
-        {},
-        (taskContext, taskResult) => {
-          this.authMode = taskResult.output.auth_mode;
+      await this.runModuleTask({
+        action: "get-configuration",
+        data: {},
+        completed: (output) => {
+          this.authMode = output.auth_mode;
           if (this.authMode === "ldap") {
             this.listGroups();
           }
         },
-        () => {}
-      );
+        aborted: () => {},
+        failed: () => {},
+      });
     },
     async listGroups() {
       this.loading.listGroups = true;
       this.error.listGroups = "";
-      const [err] = await this.runTask(
-        "list-groups",
-        {},
-        (taskContext, taskResult) => {
-          this.groups = taskResult.output.groups;
+      const showError = (message) => {
+        this.error.listGroups = message;
+        this.loading.listGroups = false;
+      };
+      await this.runModuleTask({
+        action: "list-groups",
+        data: {},
+        completed: (output) => {
+          this.groups = output.groups;
           this.loading.listGroups = false;
         },
-        () => {
-          this.error.listGroups = this.$t("apps.cannot_list_groups");
-          this.loading.listGroups = false;
-        }
-      );
-      if (err) {
-        this.error.listGroups = this.getErrorMessage(err);
-        this.loading.listGroups = false;
-      }
+        aborted: () => showError(this.$t("apps.cannot_list_groups")),
+        failed: showError,
+      });
     },
     async refreshApps() {
       this.loading.refresh = true;
       this.error.refresh = "";
-      const [err] = await this.runTask(
-        "refresh-apps",
-        {},
-        () => {
+      const showError = (message) => {
+        this.error.refresh = message;
+        this.loading.refresh = false;
+      };
+      await this.runModuleTask({
+        action: "refresh-apps",
+        data: {},
+        isNotificationHidden: false,
+        completed: () => {
           this.loading.refresh = false;
           this.getSettings();
         },
-        () => {
-          this.error.refresh = this.$t("error.generic_error");
-          this.loading.refresh = false;
-        }
-      );
-      if (err) {
-        this.error.refresh = this.getErrorMessage(err);
-        this.loading.refresh = false;
-      }
+        aborted: showError,
+        failed: showError,
+      });
     },
     editApp(row) {
       this.error.setSettings = "";
