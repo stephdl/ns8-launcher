@@ -6,6 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  countRestricted,
   healthWarnings,
   listAge,
   loginState,
@@ -70,6 +71,30 @@ test("the override name comes first and each name shows once", () => {
   };
   const links = [{ name: "Wiki", groups: ["gone"] }];
   assert.deepEqual(nobody([app("a"), app("b")], overrides, links), ["Wiki"]);
+});
+
+function count(apps, overrides = {}, links = []) {
+  return countRestricted({ apps: overrides, links }, apps);
+}
+
+test("restricted apps and links are added", () => {
+  const overrides = { a: { groups: ["staff"] }, b: { groups: ["gone"] } };
+  const links = [{ name: "wiki", groups: ["staff"] }, { name: "open" }];
+  assert.equal(count([app("a"), app("b")], overrides, links), 3);
+});
+
+test("a hidden app is not counted", () => {
+  const groups = ["staff"];
+  assert.equal(count([app("a")], { a: { hidden: true, groups } }), 0);
+  const apps = [app("a", { default_hidden: true })];
+  assert.equal(count(apps, { a: { groups } }), 0);
+  assert.equal(count(apps, { a: { hidden: false, groups } }), 1);
+});
+
+test("an app is counted only with groups and while discovered", () => {
+  assert.equal(count([app("a")], { a: { groups: [] } }), 0);
+  assert.equal(count([app("a")]), 0);
+  assert.equal(count([], { a: { groups: ["staff"] } }), 0);
 });
 
 const UPDATED = 1798300000;
