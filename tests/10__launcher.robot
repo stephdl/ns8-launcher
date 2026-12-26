@@ -1,5 +1,6 @@
 *** Settings ***
 Library    SSHLibrary
+Library    Collections
 Resource    api.resource
 Resource    launcher.resource
 
@@ -10,6 +11,10 @@ Check if launcher is installed correctly
     Should Be Equal As Integers    ${rc}  0
     &{output} =    Evaluate    ${output}
     Set Global Variable    ${module_id}    ${output.module_id}
+
+Check if health says the launcher is not configured
+    ${health} =    Run task    module/${module_id}/get-health    {}
+    Should Be True    $health == {"configured": False}
 
 Check if launcher can be configured in public mode
     Run task    module/${module_id}/configure-module
@@ -46,6 +51,17 @@ Check if the refresh action works
     Run task    module/${module_id}/refresh-apps    {}
     ${settings} =    Run task    module/${module_id}/get-settings    {}
     Should Be True    ${settings}[updated] > 0
+
+Check if health reports a working launcher
+    ${health} =    Run task    module/${module_id}/get-health    {}
+    Should Be True    ${health}[configured]
+    Should Be True    ${health}[page_answers]
+    Should Be True    ${health}[refresh][timer_active]
+    Should Be True    ${health}[refresh][updated] > 0
+    Should Not Be True    ${health}[refresh][stale]
+    Should Be Empty    ${health}[refresh][failed_nodes]
+    Dictionary Should Contain Key    ${health}    apps
+    Dictionary Should Contain Key    ${health}    links
 
 Check if requests are logged with their status
     ${output} =    Execute Command    journalctl --since -10min -t launcher --no-pager | grep -c '"GET /not-a-page" 404'

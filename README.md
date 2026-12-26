@@ -45,6 +45,9 @@ button for logged in users. It points to the NS8 user portal, like
 same URL as the core domain page; users must be able to reach that host. An
 empty string removes the button, and the public mode clears it.
 
+`get-health` gives the Status page its counters, the state of the last refresh
+and whether the page answers. It does not contact the user domain.
+
 The page content is set with `set-settings` and read with `get-settings`:
 welcome sentence, logo (base64 PNG or JPEG, 512 KB at most), support contacts,
 categories, external links, and per-application overrides (hidden, name,
@@ -56,6 +59,8 @@ category, groups). The NS8 admin UI of the module covers all of it.
 cluster and keeps the routes that have a host name. The display name comes
 from the instance label, then from the repository metadata; the logo from the
 repository metadata, cached locally. The result is `state/launcher/apps.json`.
+When a Traefik does not answer, its previous applications are kept and its node
+ID is listed in `failed_nodes`.
 
 Routes whose path ends with a static file extension (XML, JSON, CSS, JS,
 fonts, images) start hidden, like the autoconfig routes of ns8-automx. They
