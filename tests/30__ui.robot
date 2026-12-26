@@ -19,9 +19,10 @@ Take screenshots of the module pages
     Screenshot page    ${EMPTY}            Status        1
     Screenshot page    ?page=settings      Settings      2
     Screenshot page    ?page=apps          Apps          3
-    Screenshot page    ?page=appearance    Appearance    4
-    Screenshot page    ?page=support       Support and links    5
-    Screenshot page    ?page=about         About         6
+    Screenshot page    ?page=access-check    Access check    4
+    Screenshot page    ?page=appearance    Appearance    5
+    Screenshot page    ?page=support       Support and links    6
+    Screenshot page    ?page=about         About         7
     Close Browser
 
 Take screenshots of the launcher page
@@ -34,7 +35,7 @@ Take screenshots of the launcher page
     New Context    ignoreHTTPSErrors=True    viewport={'width': 1280, 'height': 900}    locale=en-US
     New Page    https://${TEST_HOST}/
     Wait For Elements State    css=#apps-view    visible    timeout=20s
-    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/7._Launcher_public.png
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/8._Launcher_public.png
     Run task    module/${module_id}/configure-module
     ...    {"host":"${TEST_HOST}","lets_encrypt":false,"auth_mode":"ldap","ldap_domain":"${USER_DOMAIN}"}
     # The jar still holds the session of the LDAP suite, which would answer 200
@@ -43,12 +44,12 @@ Take screenshots of the launcher page
     ...    Launcher answers    /api/apps    401
     Reload
     Wait For Elements State    css=#login-view    visible    timeout=20s
-    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/8._Launcher_login.png
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/9._Launcher_login.png
     Fill Text    id=username    alice
     Fill Text    id=password    Nethesis,1234
     Click    css=#login-form button[type=submit]
     Wait For Elements State    css=#apps-view    visible    timeout=20s
-    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/9._Launcher_logged_in.png
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/10._Launcher_logged_in.png
     Close Browser
 
 *** Keywords ***
