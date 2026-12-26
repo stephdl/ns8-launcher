@@ -125,7 +125,8 @@
         "warning_timer_stopped_description": "La actualización cada hora está detenida. Guarde de nuevo la página de Ajustes para iniciarla."
     },
     "about": {
-        "title": "Acerca de"
+        "title": "Acerca de",
+        "instance_not_listed": "{instance} no está en la lista de módulos instalados"
     },
     "action": {
         "list-backup-repositories": "Mostrar repositorios de la copia de seguridad",

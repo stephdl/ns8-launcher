@@ -74,7 +74,8 @@
         "cannot_retrieve_configuration": "Não foi possível obter a configuração"
     },
     "about": {
-        "title": "Sobre"
+        "title": "Sobre",
+        "instance_not_listed": "{instance} não está na lista de módulos instalados"
     },
     "action": {
         "list-backup-repositories": "Listar repositórios de backup",

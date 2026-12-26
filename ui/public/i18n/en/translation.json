@@ -112,7 +112,8 @@
     "cannot_obtain_certificate": "Cannot obtain Let's Encrypt certificate"
   },
   "about": {
-    "title": "About"
+    "title": "About",
+    "instance_not_listed": "{instance} is not in the list of installed modules"
   },
   "task": {
     "cannot_create_task": "Cannot create task {action}"
