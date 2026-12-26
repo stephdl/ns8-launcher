@@ -1,0 +1,375 @@
+[
+  {
+    "name": "hidden by default",
+    "auth_mode": "ldap",
+    "user_groups": [],
+    "discovered": [
+      {"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": true},
+      {"id": "b", "name": "B", "host": "b.example.org", "url": "https://b.example.org/", "default_hidden": false}
+    ],
+    "settings": {"apps": {}, "links": []},
+    "expected": [
+      {
+        "name": "B",
+        "host": "b.example.org",
+        "external": false,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {"name": "A", "host": "a.example.org", "external": false, "visible": false, "reason": "hidden", "groups": []}
+    ]
+  },
+  {
+    "name": "hidden by default, shown by override",
+    "auth_mode": "ldap",
+    "user_groups": [],
+    "discovered": [{"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": true}],
+    "settings": {"apps": {"a": {"hidden": false}}, "links": []},
+    "expected": [
+      {
+        "name": "A",
+        "host": "a.example.org",
+        "external": false,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      }
+    ]
+  },
+  {
+    "name": "hidden by override, with a matching group",
+    "auth_mode": "ldap",
+    "user_groups": ["staff"],
+    "discovered": [{"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": false}],
+    "settings": {"apps": {"a": {"hidden": true, "groups": ["staff"]}}, "links": []},
+    "expected": [{"name": "A", "host": "a.example.org", "external": false, "visible": false, "reason": "hidden", "groups": []}]
+  },
+  {
+    "name": "one group in common out of two",
+    "auth_mode": "ldap",
+    "user_groups": ["sales", "dev"],
+    "discovered": [{"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": false}],
+    "settings": {"apps": {"a": {"groups": ["staff", "sales"]}}, "links": []},
+    "expected": [
+      {
+        "name": "A",
+        "host": "a.example.org",
+        "external": false,
+        "visible": true,
+        "reason": "member",
+        "groups": ["sales"]
+      }
+    ]
+  },
+  {
+    "name": "no group in common",
+    "auth_mode": "ldap",
+    "user_groups": ["dev"],
+    "discovered": [{"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": false}],
+    "settings": {"apps": {"a": {"groups": ["staff", "sales"]}}, "links": []},
+    "expected": [
+      {
+        "name": "A",
+        "host": "a.example.org",
+        "external": false,
+        "visible": false,
+        "reason": "not_member",
+        "groups": ["staff", "sales"]
+      }
+    ]
+  },
+  {
+    "name": "same group name in another case",
+    "auth_mode": "ldap",
+    "user_groups": ["staff"],
+    "discovered": [{"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": false}],
+    "settings": {"apps": {"a": {"groups": ["Staff"]}}, "links": []},
+    "expected": [
+      {
+        "name": "A",
+        "host": "a.example.org",
+        "external": false,
+        "visible": false,
+        "reason": "not_member",
+        "groups": ["Staff"]
+      }
+    ]
+  },
+  {
+    "name": "user with no group",
+    "auth_mode": "ldap",
+    "user_groups": [],
+    "discovered": [
+      {"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": false},
+      {"id": "b", "name": "B", "host": "b.example.org", "url": "https://b.example.org/", "default_hidden": false}
+    ],
+    "settings": {"apps": {"a": {"groups": ["staff"]}}, "links": []},
+    "expected": [
+      {
+        "name": "B",
+        "host": "b.example.org",
+        "external": false,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {
+        "name": "A",
+        "host": "a.example.org",
+        "external": false,
+        "visible": false,
+        "reason": "not_member",
+        "groups": ["staff"]
+      }
+    ]
+  },
+  {
+    "name": "empty group list",
+    "auth_mode": "ldap",
+    "user_groups": ["dev"],
+    "discovered": [{"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": false}],
+    "settings": {"apps": {"a": {"groups": []}}, "links": []},
+    "expected": [
+      {
+        "name": "A",
+        "host": "a.example.org",
+        "external": false,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      }
+    ]
+  },
+  {
+    "name": "public mode ignores groups and keeps hidden",
+    "auth_mode": "public",
+    "user_groups": [],
+    "discovered": [
+      {"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": false},
+      {"id": "b", "name": "B", "host": "b.example.org", "url": "https://b.example.org/", "default_hidden": false}
+    ],
+    "settings": {
+      "apps": {"a": {"groups": ["staff"]}, "b": {"hidden": true}},
+      "links": [{"name": "Wiki", "url": "https://wiki.example.org", "groups": ["staff"]}]
+    },
+    "expected": [
+      {
+        "name": "A",
+        "host": "a.example.org",
+        "external": false,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {
+        "name": "Wiki",
+        "host": "wiki.example.org",
+        "external": true,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {"name": "B", "host": "b.example.org", "external": false, "visible": false, "reason": "hidden", "groups": []}
+    ]
+  },
+  {
+    "name": "links with no group, a matching group and another group",
+    "auth_mode": "ldap",
+    "user_groups": ["sales"],
+    "discovered": [],
+    "settings": {
+      "apps": {},
+      "links": [
+        {"name": "Open", "url": "https://open.example.org"},
+        {"name": "Staff", "url": "https://staff.example.org", "groups": ["staff"]},
+        {"name": "Sales", "url": "https://sales.example.org", "groups": ["sales"]}
+      ]
+    },
+    "expected": [
+      {
+        "name": "Open",
+        "host": "open.example.org",
+        "external": true,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {
+        "name": "Sales",
+        "host": "sales.example.org",
+        "external": true,
+        "visible": true,
+        "reason": "member",
+        "groups": ["sales"]
+      },
+      {
+        "name": "Staff",
+        "host": "staff.example.org",
+        "external": true,
+        "visible": false,
+        "reason": "not_member",
+        "groups": ["staff"]
+      }
+    ]
+  },
+  {
+    "name": "link host with a port, a path and http",
+    "auth_mode": "ldap",
+    "user_groups": [],
+    "discovered": [],
+    "settings": {
+      "apps": {},
+      "links": [
+        {"name": "Port", "url": "https://port.example.org:8443"},
+        {"name": "Path", "url": "https://path.example.org/guide/start"},
+        {"name": "Plain", "url": "http://plain.example.org"}
+      ]
+    },
+    "expected": [
+      {
+        "name": "Port",
+        "host": "port.example.org:8443",
+        "external": true,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {
+        "name": "Path",
+        "host": "path.example.org",
+        "external": true,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {
+        "name": "Plain",
+        "host": "plain.example.org",
+        "external": true,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      }
+    ]
+  },
+  {
+    "name": "application renamed by the admin",
+    "auth_mode": "ldap",
+    "user_groups": [],
+    "discovered": [
+      {
+        "id": "a",
+        "name": "Nextcloud",
+        "host": "a.example.org",
+        "url": "https://a.example.org/",
+        "default_hidden": false
+      },
+      {
+        "id": "b",
+        "name": "Seafile",
+        "host": "b.example.org",
+        "url": "https://b.example.org/",
+        "default_hidden": false
+      }
+    ],
+    "settings": {"apps": {"a": {"name": "Files"}, "b": {"name": "Secret files", "hidden": true}}, "links": []},
+    "expected": [
+      {
+        "name": "Files",
+        "host": "a.example.org",
+        "external": false,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {
+        "name": "Secret files",
+        "host": "b.example.org",
+        "external": false,
+        "visible": false,
+        "reason": "hidden",
+        "groups": []
+      }
+    ]
+  },
+  {
+    "name": "visible first, order kept in each part",
+    "auth_mode": "ldap",
+    "user_groups": ["staff"],
+    "discovered": [
+      {"id": "a", "name": "A", "host": "a.example.org", "url": "https://a.example.org/", "default_hidden": false},
+      {"id": "b", "name": "B", "host": "b.example.org", "url": "https://b.example.org/", "default_hidden": false},
+      {"id": "c", "name": "C", "host": "c.example.org", "url": "https://c.example.org/", "default_hidden": false},
+      {"id": "d", "name": "D", "host": "d.example.org", "url": "https://d.example.org/", "default_hidden": false}
+    ],
+    "settings": {
+      "apps": {"a": {"hidden": true}, "c": {"groups": ["sales"]}, "d": {"groups": ["staff"]}},
+      "links": [
+        {"name": "One", "url": "https://one.example.org", "groups": ["sales"]},
+        {"name": "Two", "url": "https://two.example.org"},
+        {"name": "Three", "url": "https://three.example.org", "groups": ["sales"]},
+        {"name": "Four", "url": "https://four.example.org"}
+      ]
+    },
+    "expected": [
+      {
+        "name": "B",
+        "host": "b.example.org",
+        "external": false,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {
+        "name": "D",
+        "host": "d.example.org",
+        "external": false,
+        "visible": true,
+        "reason": "member",
+        "groups": ["staff"]
+      },
+      {
+        "name": "Two",
+        "host": "two.example.org",
+        "external": true,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {
+        "name": "Four",
+        "host": "four.example.org",
+        "external": true,
+        "visible": true,
+        "reason": "everyone",
+        "groups": []
+      },
+      {"name": "A", "host": "a.example.org", "external": false, "visible": false, "reason": "hidden", "groups": []},
+      {
+        "name": "C",
+        "host": "c.example.org",
+        "external": false,
+        "visible": false,
+        "reason": "not_member",
+        "groups": ["sales"]
+      },
+      {
+        "name": "One",
+        "host": "one.example.org",
+        "external": true,
+        "visible": false,
+        "reason": "not_member",
+        "groups": ["sales"]
+      },
+      {
+        "name": "Three",
+        "host": "three.example.org",
+        "external": true,
+        "visible": false,
+        "reason": "not_member",
+        "groups": ["sales"]
+      }
+    ]
+  }
+]
