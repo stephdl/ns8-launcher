@@ -216,7 +216,7 @@
     "no_links": "Aucun lien externe"
   },
   "access": {
-    "title": "Contrôle d'accès",
+    "title": "Vérification d'accès",
     "description": "Voir quelles applications un utilisateur trouve sur la page launcher, et pourquoi",
     "user": "Nom d'utilisateur",
     "check": "Vérifier",
