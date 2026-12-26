@@ -9,12 +9,22 @@
         <h2>{{ $t("support.title") }}</h2>
       </cv-column>
     </cv-row>
-    <cv-row v-if="error.getSettings || error.setSettings">
+    <cv-row v-if="error.getSettings">
       <cv-column>
         <NsInlineNotification
           kind="error"
-          :title="$t('error.error')"
-          :description="error.getSettings || error.setSettings"
+          :title="$t('action.get-settings')"
+          :description="error.getSettings"
+          :showCloseButton="false"
+        />
+      </cv-column>
+    </cv-row>
+    <cv-row v-if="error.setSettings && !editing">
+      <cv-column>
+        <NsInlineNotification
+          kind="error"
+          :title="$t('action.set-settings')"
+          :description="error.setSettings"
           :showCloseButton="false"
         />
       </cv-column>
@@ -25,7 +35,7 @@
           <h4 class="mg-bottom">{{ $t("support.contacts") }}</h4>
           <cv-form class="maxwidth" @submit.prevent="saveContacts">
             <NsTextInput
-              v-model.trim="settings.support.url"
+              v-model.trim="contacts.url"
               :label="$t('support.url')"
               placeholder="https://support.example.org"
               :invalid-message="error.supportUrl"
@@ -34,7 +44,7 @@
               class="mg-bottom"
             />
             <NsTextInput
-              v-model.trim="settings.support.email"
+              v-model.trim="contacts.email"
               :label="$t('support.email')"
               placeholder="support@example.org"
               :disabled="loading.getSettings || loading.setSettings"
@@ -42,7 +52,7 @@
               class="mg-bottom"
             />
             <NsTextInput
-              v-model.trim="settings.support.phone"
+              v-model.trim="contacts.phone"
               :label="$t('support.phone')"
               :disabled="loading.getSettings || loading.setSettings"
               maxlength="50"
@@ -52,9 +62,7 @@
               kind="primary"
               :icon="Save20"
               :loading="loading.setSettings"
-              :disabled="
-                loading.getSettings || loading.setSettings || !!error.supportUrl
-              "
+              :disabled="saveBlocked || !!error.supportUrl"
               >{{ $t("common.save") }}</NsButton
             >
           </cv-form>
@@ -69,7 +77,7 @@
               <h4>{{ $t("support.links") }}</h4>
               <p class="description">{{ $t("support.links_description") }}</p>
             </div>
-            <NsButton kind="secondary" :icon="Add20" @click="editLink(-1)">{{
+            <NsButton kind="secondary" :icon="Add20" :disabled="saveBlocked" @click="editLink(-1)">{{
               $t("support.add_link")
             }}</NsButton>
           </div>
@@ -82,6 +90,9 @@
             :pageSizes="[10, 25, 50]"
             :isLoading="loading.getSettings"
             :skeletonRows="3"
+            :isErrorShown="!!error.getSettings"
+            :errorTitle="$t('action.get-settings')"
+            :errorDescription="error.getSettings"
             :itemsPerPageLabel="$t('pagination.items_per_page')"
             :rangeOfTotalItemsLabel="$t('pagination.range_of_total_items')"
             :ofTotalPagesLabel="$t('pagination.of_total_pages')"
@@ -102,10 +113,10 @@
                 <cv-data-table-cell>{{ row.category || "-" }}</cv-data-table-cell>
                 <cv-data-table-cell class="table-overflow-menu-cell">
                   <cv-overflow-menu flip-menu class="table-overflow-menu">
-                    <cv-overflow-menu-item @click="editLink(row.index)">
+                    <cv-overflow-menu-item :disabled="saveBlocked" @click="editLink(row.index)">
                       <NsMenuItem :icon="Edit20" :label="$t('common.edit')" />
                     </cv-overflow-menu-item>
-                    <cv-overflow-menu-item danger @click="deleteLink(row.index)">
+                    <cv-overflow-menu-item danger :disabled="saveBlocked" @click="deleteLink(row.index)">
                       <NsMenuItem :icon="TrashCan20" :label="$t('common.delete')" />
                     </cv-overflow-menu-item>
                   </cv-overflow-menu>
@@ -119,8 +130,8 @@
     <NsModal
       size="default"
       :visible="!!editing"
-      :primary-button-disabled="loading.setSettings"
-      @modal-hidden="editing = null"
+      :primary-button-disabled="saveBlocked"
+      @modal-hidden="closeLink"
       @primary-click="saveLink"
     >
       <template slot="title">{{
@@ -150,6 +161,20 @@
             }}</cv-select-option>
           </cv-select>
         </cv-form>
+        <NsInlineNotification
+          v-if="error.getSettings"
+          kind="error"
+          :title="$t('action.get-settings')"
+          :description="error.getSettings"
+          :showCloseButton="false"
+        />
+        <NsInlineNotification
+          v-if="error.setSettings"
+          kind="error"
+          :title="$t('action.set-settings')"
+          :description="error.setSettings"
+          :showCloseButton="false"
+        />
       </template>
       <template slot="secondary-button">{{ $t("common.cancel") }}</template>
       <template slot="primary-button">{{ $t("common.save") }}</template>
@@ -167,6 +192,7 @@ import {
   PageTitleService,
 } from "@nethserver/ns8-ui-lib";
 import LauncherSettings from "@/mixins/LauncherSettings";
+import { mergeContacts, withLink, withoutLink } from "@/supportRules";
 
 const URL_PATTERN = /^https?:\/\/\S+$/;
 
@@ -182,12 +208,18 @@ export default {
       urlCheckInterval: null,
       tablePage: [],
       editing: null,
+      // The form has its own copy: "settings" only holds what the server has
+      contacts: { url: "", email: "", phone: "" },
     };
   },
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
     linkRows() {
       return this.settings.links.map((link, index) => ({ ...link, index }));
+    },
+    // A save replaces the whole file: never send settings that were not read
+    saveBlocked() {
+      return this.loading.getSettings || this.loading.setSettings || !!this.error.getSettings;
     },
   },
   created() {
@@ -207,36 +239,44 @@ export default {
     next();
   },
   watch: {
-    "settings.support.url"(value) {
+    "settings.support"(stored, previous) {
+      this.contacts = mergeContacts(this.contacts, previous, stored);
+    },
+    "contacts.url"(value) {
       this.error.supportUrl = value && !URL_PATTERN.test(value) ? this.$t("support.invalid_url") : "";
     },
   },
   methods: {
-    // Every save sends the contacts too: never send an invalid support URL
+    // Each method checks the lock: Enter submits a form even when its button is disabled
     saveContacts() {
-      return this.error.supportUrl ? false : this.saveSettings();
+      if (this.saveBlocked || this.error.supportUrl) return false;
+      return this.saveSettings({ support: { ...this.contacts } });
     },
     editLink(index) {
+      if (this.saveBlocked) return;
       this.error.linkName = "";
       this.error.linkUrl = "";
+      this.error.setSettings = "";
       const link = index >= 0 ? this.settings.links[index] : { name: "", url: "", category: "" };
       this.editing = { index, name: link.name, url: link.url, category: link.category || "" };
     },
+    closeLink() {
+      // A running save has not failed yet: keep its error for the page
+      if (!this.loading.setSettings) this.error.setSettings = "";
+      this.editing = null;
+    },
     async saveLink() {
+      if (this.saveBlocked) return;
       const { index, name, url, category } = this.editing;
       this.error.linkName = name ? "" : this.$t("common.required");
       this.error.linkUrl = URL_PATTERN.test(url) ? "" : this.$t("support.invalid_url");
       if (this.error.linkName || this.error.linkUrl) return;
-      const link = { name, url, category };
-      const links = [...this.settings.links];
-      if (index >= 0) links.splice(index, 1, { ...links[index], ...link });
-      else links.push(link);
-      this.settings.links = links;
-      if (await this.saveContacts()) this.editing = null;
+      const links = withLink(this.settings.links, index, { name, url, category });
+      if (await this.saveSettings({ links })) this.editing = null;
     },
     deleteLink(index) {
-      this.settings.links = this.settings.links.filter((link, i) => i !== index);
-      this.saveContacts();
+      if (this.saveBlocked) return;
+      this.saveSettings({ links: withoutLink(this.settings.links, index) });
     },
   },
 };
