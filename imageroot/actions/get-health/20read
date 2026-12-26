@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+# Numbers for the Status page. No user domain call here: a directory that is down would delay every card.
+
+import http.client
+import json
+import os
+import subprocess
+import sys
+import time
+
+# The list is refreshed every hour: two hours means a run was missed
+STALE_SECONDS = 7200
+
+
+def read_json(path):
+    try:
+        with open(path) as fp:
+            return json.load(fp)
+    except (OSError, ValueError):
+        return {}
+
+
+def count_apps(apps, overrides):
+    hidden = 0
+    restricted = 0
+    for app in apps:
+        # Same rules as visible_apps() in launcher-app/server.py
+        override = overrides.get(app["id"], {})
+        if override.get("hidden", app.get("default_hidden", False)):
+            hidden += 1
+        elif override.get("groups"):
+            restricted += 1
+    return {"total": len(apps), "hidden": hidden, "restricted": restricted}
+
+
+def count_links(links):
+    return {"total": len(links), "restricted": sum(1 for link in links if link.get("groups"))}
+
+
+def refresh_state(discovered, now):
+    updated = discovered.get("updated", 0)
+    return {
+        "updated": updated,
+        "stale": updated > 0 and now - updated > STALE_SECONDS,
+        "failed_nodes": discovered.get("failed_nodes", []),
+    }
+
+
+def page_answers(port):
+    try:
+        connection = http.client.HTTPConnection("127.0.0.1", int(port), timeout=5)
+        try:
+            connection.request("HEAD", "/")
+            return connection.getresponse().status == 200
+        finally:
+            connection.close()
+    except Exception:
+        return False
+
+
+def timer_active():
+    # is-active exits with 3 for a stopped timer, so no check=True
+    command = ["systemctl", "--user", "is-active", "--quiet", "launcher-refresh.timer"]
+    return subprocess.run(command).returncode == 0
+
+
+def health():
+    if not os.getenv("TRAEFIK_HOST"):
+        return {"configured": False}
+    discovered = read_json("launcher/apps.json")
+    settings = read_json("launcher/settings.json")
+    refresh = refresh_state(discovered, time.time())
+    refresh["timer_active"] = timer_active()
+    return {
+        "configured": True,
+        "page_answers": page_answers(os.getenv("TCP_PORT")),
+        "apps": count_apps(discovered.get("apps", []), settings.get("apps", {})),
+        "links": count_links(settings.get("links", [])),
+        "refresh": refresh,
+    }
+
+
+if __name__ == "__main__":
+    json.dump(health(), fp=sys.stdout)

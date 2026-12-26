@@ -69,7 +69,34 @@
         "not_configured": "Nicht konfiguriert",
         "open_webapp": "Launcher öffnen",
         "configure": "Konfigurieren",
-        "go_to_node_details": "Zu den Knotendetails"
+        "go_to_node_details": "Zu den Knotendetails",
+        "launcher_health": "Zustand des Launchers",
+        "apps_shown": "Anwendungen auf der Launcher-Seite. {hidden} ausgeblendet",
+        "go_to_apps": "Zu den Apps",
+        "last_refresh": "Letzte Aktualisierung der Anwendungsliste",
+        "refresh_never": "Nie",
+        "refresh_minutes_ago": "Vor weniger als 1 Min. | Vor 1 Min. | Vor {minutes} Min.",
+        "refresh_hours_ago": "Vor 1 Stunde | Vor {hours} Stunden",
+        "access_public": "Öffentlich",
+        "access_public_description": "Keine Anmeldung. Jeder Besucher sieht alle Anwendungen",
+        "access_domain_ok": "Anmeldung erforderlich. Die Benutzerdomain antwortet, 1 Gruppe | Anmeldung erforderlich. Die Benutzerdomain antwortet, {count} Gruppen",
+        "access_domain_down": "Anmeldung erforderlich. Die Benutzerdomain antwortet nicht",
+        "access_domain_missing": "Anmeldung erforderlich. Die Benutzerdomain existiert nicht mehr",
+        "go_to_settings": "Zu den Einstellungen",
+        "go_to_domains": "Zu Domains und Benutzern",
+        "warning_page_down_title": "Die Launcher-Seite antwortet nicht",
+        "warning_page_down_description": "Benutzer können sie nicht öffnen. Starten Sie die Anwendung neu und prüfen Sie dann die Protokolle.",
+        "warning_domain_missing_title": "Die Benutzerdomain existiert nicht mehr",
+        "warning_domain_missing_description": "Benutzer können sich nicht auf der Launcher-Seite anmelden. Wählen Sie in den Einstellungen eine andere Benutzerdomain.",
+        "warning_domain_down_title": "Die Benutzerdomain antwortet nicht",
+        "warning_domain_down_description": "Benutzer können sich nicht auf der Launcher-Seite anmelden. Prüfen Sie die Benutzerdomain {domain}.",
+        "warning_missing_groups_title": "Einige Anwendungen oder Links sind für niemanden sichtbar",
+        "warning_missing_groups_description": "Ihre Gruppen stehen nicht in der Gruppenliste von {domain}: {apps}. Prüfen Sie ihre erlaubten Gruppen.",
+        "warning_stale_list_title": "Die Anwendungsliste wird nicht aktualisiert",
+        "warning_stale_list_description": "Letzte Aktualisierung: {age}. Neue und entfernte Anwendungen werden auf der Launcher-Seite möglicherweise nicht angezeigt.",
+        "warning_failed_nodes_title": "Die Anwendungsliste ist möglicherweise veraltet",
+        "warning_failed_nodes_description": "Diese Knoten haben bei der letzten Aktualisierung nicht geantwortet: {nodes}. Ihre zuletzt bekannten Anwendungen bleiben auf der Seite.",
+        "warning_timer_stopped_description": "Die stündliche Aktualisierung ist angehalten. Speichern Sie die Einstellungsseite erneut, um sie zu starten."
     },
     "about": {
         "title": "Über"
@@ -88,7 +115,8 @@
         "refresh-apps": "Anwendungen aktualisieren",
         "list-groups": "Gruppen auflisten",
         "list-user-domains": "Benutzerdomains auflisten",
-        "get-fqdn": "FQDN abrufen"
+        "get-fqdn": "FQDN abrufen",
+        "get-health": "Zustand des Launchers abrufen"
     },
     "task": {
         "cannot_create_task": "Aufgabe {action} kann nicht erstellt werden"

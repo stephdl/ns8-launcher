@@ -69,7 +69,34 @@
         "not_configured": "Konfiguratu gabe",
         "open_webapp": "Ireki launcherra",
         "configure": "Konfiguratu",
-        "go_to_node_details": "Joan nodoaren xehetasunetara"
+        "go_to_node_details": "Joan nodoaren xehetasunetara",
+        "launcher_health": "Launcherraren osasuna",
+        "apps_shown": "Launcher orriko aplikazioak. {hidden} ezkutuan",
+        "go_to_apps": "Joan aplikazioetara",
+        "last_refresh": "Aplikazioen zerrendaren azken freskatzea",
+        "refresh_never": "Inoiz ez",
+        "refresh_minutes_ago": "Duela min 1 baino gutxiago | Duela min 1 | Duela {minutes} min",
+        "refresh_hours_ago": "Duela ordu 1 | Duela {hours} ordu",
+        "access_public": "Publikoa",
+        "access_public_description": "Saio-hasierarik ez. Bisitari bakoitzak aplikazio guztiak ikusten ditu",
+        "access_domain_ok": "Saioa hasi behar da. Erabiltzaile-domeinuak erantzuten du, talde 1 | Saioa hasi behar da. Erabiltzaile-domeinuak erantzuten du, {count} talde",
+        "access_domain_down": "Saioa hasi behar da. Erabiltzaile-domeinuak ez du erantzuten",
+        "access_domain_missing": "Saioa hasi behar da. Erabiltzaile-domeinua ez da existitzen",
+        "go_to_settings": "Joan ezarpenetara",
+        "go_to_domains": "Joan Domeinuak eta erabiltzaileak atalera",
+        "warning_page_down_title": "Launcher orriak ez du erantzuten",
+        "warning_page_down_description": "Erabiltzaileek ezin dute ireki. Berrabiarazi aplikazioa eta egiaztatu erregistroak.",
+        "warning_domain_missing_title": "Erabiltzaile-domeinua ez da existitzen",
+        "warning_domain_missing_description": "Erabiltzaileek ezin dute saioa hasi launcher orrian. Aukeratu beste erabiltzaile-domeinu bat Ezarpenetan.",
+        "warning_domain_down_title": "Erabiltzaile-domeinuak ez du erantzuten",
+        "warning_domain_down_description": "Erabiltzaileek ezin dute saioa hasi launcher orrian. Egiaztatu {domain} erabiltzaile-domeinua.",
+        "warning_missing_groups_title": "Aplikazio edo esteka batzuk ez ditu inork ikusten",
+        "warning_missing_groups_description": "Haien taldeak ez daude {domain} domeinuko talde-zerrendan: {apps}. Egiaztatu baimendutako taldeak.",
+        "warning_stale_list_title": "Aplikazioen zerrenda ez da freskatzen",
+        "warning_stale_list_description": "Azken freskatzea: {age}. Baliteke aplikazio berriak eta kendutakoak launcher orrian ez agertzea.",
+        "warning_failed_nodes_title": "Baliteke aplikazioen zerrenda zaharkituta egotea",
+        "warning_failed_nodes_description": "Nodo hauek ez dute erantzun azken freskatzean: {nodes}. Haien azken aplikazio ezagunak orrian mantentzen dira.",
+        "warning_timer_stopped_description": "Orduroko freskatzea geldituta dago. Gorde berriro Ezarpenak orria abiarazteko."
     },
     "about": {
         "title": "Honi buruz"
@@ -88,7 +115,8 @@
         "refresh-apps": "Freskatu aplikazioak",
         "list-groups": "Zerrendatu taldeak",
         "list-user-domains": "Zerrendatu erabiltzaile-domeinuak",
-        "get-fqdn": "Lortu FQDN"
+        "get-fqdn": "Lortu FQDN",
+        "get-health": "Lortu launcherraren osasuna"
     },
     "task": {
         "cannot_create_task": "Ezin da zeregina {action} sortu"

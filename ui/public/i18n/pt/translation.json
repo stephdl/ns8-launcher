@@ -69,7 +69,34 @@
         "not_configured": "Não configurado",
         "open_webapp": "Abrir launcher",
         "configure": "Configurar",
-        "go_to_node_details": "Ver detalhes do nó"
+        "go_to_node_details": "Ver detalhes do nó",
+        "launcher_health": "Saúde do launcher",
+        "apps_shown": "Aplicações na página do launcher. {hidden} ocultas",
+        "go_to_apps": "Ir para as aplicações",
+        "last_refresh": "Última atualização da lista de aplicações",
+        "refresh_never": "Nunca",
+        "refresh_minutes_ago": "Há menos de 1 min | Há 1 min | Há {minutes} min",
+        "refresh_hours_ago": "Há 1 hora | Há {hours} horas",
+        "access_public": "Público",
+        "access_public_description": "Sem início de sessão. Cada visitante vê todas as aplicações",
+        "access_domain_ok": "Início de sessão obrigatório. O domínio de utilizadores responde, 1 grupo | Início de sessão obrigatório. O domínio de utilizadores responde, {count} grupos",
+        "access_domain_down": "Início de sessão obrigatório. O domínio de utilizadores não responde",
+        "access_domain_missing": "Início de sessão obrigatório. O domínio de utilizadores já não existe",
+        "go_to_settings": "Ir para as configurações",
+        "go_to_domains": "Ir para Domínios e utilizadores",
+        "warning_page_down_title": "A página do launcher não responde",
+        "warning_page_down_description": "Os utilizadores não conseguem abri-la. Reinicie a aplicação e verifique os registos.",
+        "warning_domain_missing_title": "O domínio de utilizadores já não existe",
+        "warning_domain_missing_description": "Os utilizadores não conseguem iniciar sessão na página do launcher. Escolha outro domínio de utilizadores nas Configurações.",
+        "warning_domain_down_title": "O domínio de utilizadores não responde",
+        "warning_domain_down_description": "Os utilizadores não conseguem iniciar sessão na página do launcher. Verifique o domínio de utilizadores {domain}.",
+        "warning_missing_groups_title": "Algumas aplicações ou ligações não são visíveis para ninguém",
+        "warning_missing_groups_description": "Os seus grupos não estão na lista de grupos de {domain}: {apps}. Verifique os grupos permitidos.",
+        "warning_stale_list_title": "A lista de aplicações não está a ser atualizada",
+        "warning_stale_list_description": "Última atualização: {age}. As aplicações novas e removidas podem não aparecer na página do launcher.",
+        "warning_failed_nodes_title": "A lista de aplicações pode estar desatualizada",
+        "warning_failed_nodes_description": "Estes nós não responderam na última atualização: {nodes}. As suas últimas aplicações conhecidas continuam na página.",
+        "warning_timer_stopped_description": "A atualização de hora a hora está parada. Guarde novamente a página Configurações para a iniciar."
     },
     "about": {
         "title": "Sobre"
@@ -88,7 +115,8 @@
         "refresh-apps": "Atualizar aplicações",
         "list-groups": "Listar grupos",
         "list-user-domains": "Listar domínios de utilizadores",
-        "get-fqdn": "Obter FQDN"
+        "get-fqdn": "Obter FQDN",
+        "get-health": "Obter o estado de saúde do launcher"
     },
     "task": {
         "cannot_create_task": "Não é possível criar a tarefa {action}"

@@ -41,13 +41,24 @@ def state(tmp_path, monkeypatch):
     return tmp_path
 
 
+def load_script(name, relative_path):
+    loader = importlib.machinery.SourceFileLoader(name, str(ROOT / relative_path))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
+    loader.exec_module(module)
+    return module
+
+
 @pytest.fixture
 def refresh(state, monkeypatch):
     """The refresh-apps script, with its paths relative to the empty state directory."""
-    path = str(ROOT / "imageroot/bin/refresh-apps")
-    loader = importlib.machinery.SourceFileLoader("refresh_apps", path)
-    module = importlib.util.module_from_spec(importlib.util.spec_from_loader("refresh_apps", loader))
-    loader.exec_module(module)
+    module = load_script("refresh_apps", "imageroot/bin/refresh-apps")
     (state / "launcher/logos").mkdir(parents=True)
     monkeypatch.setenv("MODULE_ID", "launcher1")
     return module
+
+
+@pytest.fixture
+def health(state):
+    """The get-health step, run from the empty state directory."""
+    (state / "launcher").mkdir()
+    return load_script("get_health", "imageroot/actions/get-health/20read")

@@ -31,7 +31,34 @@
         "not_configured": "Non configurato",
         "open_webapp": "Apri launcher",
         "configure": "Configura",
-        "go_to_node_details": "Vai ai dettagli del nodo"
+        "go_to_node_details": "Vai ai dettagli del nodo",
+        "launcher_health": "Salute del launcher",
+        "apps_shown": "Applicazioni nella pagina launcher. {hidden} nascoste",
+        "go_to_apps": "Vai alle app",
+        "last_refresh": "Ultimo aggiornamento dell'elenco delle applicazioni",
+        "refresh_never": "Mai",
+        "refresh_minutes_ago": "Meno di 1 min fa | 1 min fa | {minutes} min fa",
+        "refresh_hours_ago": "1 ora fa | {hours} ore fa",
+        "access_public": "Pubblico",
+        "access_public_description": "Nessun accesso. Ogni visitatore vede tutte le applicazioni",
+        "access_domain_ok": "Accesso obbligatorio. Il dominio utenti risponde, 1 gruppo | Accesso obbligatorio. Il dominio utenti risponde, {count} gruppi",
+        "access_domain_down": "Accesso obbligatorio. Il dominio utenti non risponde",
+        "access_domain_missing": "Accesso obbligatorio. Il dominio utenti non esiste più",
+        "go_to_settings": "Vai alle impostazioni",
+        "go_to_domains": "Vai a Domini e utenti",
+        "warning_page_down_title": "La pagina launcher non risponde",
+        "warning_page_down_description": "Gli utenti non possono aprirla. Riavvia l'applicazione, poi controlla i log.",
+        "warning_domain_missing_title": "Il dominio utenti non esiste più",
+        "warning_domain_missing_description": "Gli utenti non possono accedere alla pagina launcher. Scegli un altro dominio utenti nelle Impostazioni.",
+        "warning_domain_down_title": "Il dominio utenti non risponde",
+        "warning_domain_down_description": "Gli utenti non possono accedere alla pagina launcher. Controlla il dominio utenti {domain}.",
+        "warning_missing_groups_title": "Alcune applicazioni o alcuni link non sono visibili a nessuno",
+        "warning_missing_groups_description": "I loro gruppi non sono presenti nell'elenco dei gruppi di {domain}: {apps}. Controlla i gruppi consentiti.",
+        "warning_stale_list_title": "L'elenco delle applicazioni non viene aggiornato",
+        "warning_stale_list_description": "Ultimo aggiornamento: {age}. Le applicazioni nuove e rimosse potrebbero non comparire nella pagina launcher.",
+        "warning_failed_nodes_title": "L'elenco delle applicazioni potrebbe non essere aggiornato",
+        "warning_failed_nodes_description": "Questi nodi non hanno risposto all'ultimo aggiornamento: {nodes}. Le loro ultime applicazioni note restano nella pagina.",
+        "warning_timer_stopped_description": "L'aggiornamento orario è fermo. Salva di nuovo la pagina Impostazioni per avviarlo."
     },
     "settings": {
         "save": "Salva",
@@ -85,7 +112,8 @@
         "refresh-apps": "Aggiorna applicazioni",
         "list-groups": "Elenca gruppi",
         "list-user-domains": "Elenca domini utenti",
-        "get-fqdn": "Visualizza FQDN"
+        "get-fqdn": "Visualizza FQDN",
+        "get-health": "Visualizza stato di salute del launcher"
     },
     "task": {
         "cannot_create_task": "Impossibile eseguire task {action}"

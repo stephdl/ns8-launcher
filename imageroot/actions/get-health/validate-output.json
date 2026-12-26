@@ -1,0 +1,129 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Launcher health",
+    "$id": "http://nethserver.org/json-schema/task/output/launcher/get-health",
+    "description": "Launcher health for the Status page. Only configured is set before the configuration",
+    "examples": [
+        {
+            "configured": true,
+            "page_answers": true,
+            "apps": {
+                "total": 17,
+                "hidden": 3,
+                "restricted": 2
+            },
+            "links": {
+                "total": 4,
+                "restricted": 1
+            },
+            "refresh": {
+                "updated": 1798304065,
+                "stale": false,
+                "timer_active": true,
+                "failed_nodes": [2]
+            }
+        },
+        {
+            "configured": false
+        }
+    ],
+    "type": "object",
+    "required": [
+        "configured"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "configured": {
+            "type": "boolean"
+        },
+        "page_answers": {
+            "type": "boolean",
+            "description": "The launcher page answers on the local port"
+        },
+        "apps": {
+            "type": "object",
+            "required": [
+                "total",
+                "hidden",
+                "restricted"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "total": {
+                    "type": "integer"
+                },
+                "hidden": {
+                    "type": "integer"
+                },
+                "restricted": {
+                    "type": "integer",
+                    "description": "Applications that are not hidden and have at least one group"
+                }
+            }
+        },
+        "links": {
+            "type": "object",
+            "required": [
+                "total",
+                "restricted"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "total": {
+                    "type": "integer"
+                },
+                "restricted": {
+                    "type": "integer"
+                }
+            }
+        },
+        "refresh": {
+            "type": "object",
+            "required": [
+                "updated",
+                "stale",
+                "timer_active",
+                "failed_nodes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "updated": {
+                    "type": "integer",
+                    "description": "Unix time of the application list, 0 when never refreshed"
+                },
+                "stale": {
+                    "type": "boolean"
+                },
+                "timer_active": {
+                    "type": "boolean"
+                },
+                "failed_nodes": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    },
+                    "uniqueItems": true,
+                    "description": "Nodes that did not answer at the last refresh"
+                }
+            }
+        }
+    },
+    "if": {
+        "properties": {
+            "configured": {
+                "const": true
+            }
+        }
+    },
+    "then": {
+        "required": [
+            "page_answers",
+            "apps",
+            "links",
+            "refresh"
+        ]
+    },
+    "else": {
+        "maxProperties": 1
+    }
+}

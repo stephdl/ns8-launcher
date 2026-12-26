@@ -101,11 +101,13 @@ def main():
         results = [ex] * len(tasks)
 
     apps = []
+    failed_nodes = set()
     for tid, result in zip(traefiks, results):
         if isinstance(result, Exception) or result["exit_code"] != 0:
             # Keep what we knew about this node rather than emptying the page
             print(agent.SD_WARNING + f"list-routes failed on {tid}: keeping its previous apps", file=sys.stderr)
             apps.extend(app for app in previous if app.get("traefik") == tid)
+            failed_nodes.add(int(module_node[tid]))
             continue
         for route in result["output"]:
             host = route.get("host")
@@ -129,7 +131,7 @@ def main():
 
     apps.sort(key=lambda app: app["name"].lower())
     with open(APPS_FILE + ".tmp", "w") as fp:
-        json.dump({"updated": int(time.time()), "apps": apps}, fp, indent=2)
+        json.dump({"updated": int(time.time()), "failed_nodes": sorted(failed_nodes), "apps": apps}, fp, indent=2)
     os.replace(APPS_FILE + ".tmp", APPS_FILE)
     print(f"{len(apps)} apps found on {len(traefiks)} traefik instances", file=sys.stderr)
 
