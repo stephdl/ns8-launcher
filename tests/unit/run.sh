@@ -9,6 +9,7 @@
 #   tests/unit/run.sh          every side
 #   tests/unit/run.sh server   the launcher web server only
 #   tests/unit/run.sh 3.11     the module scripts on this Python version (3.11 or 3.13)
+#   tests/unit/run.sh ui       the admin UI only
 
 set -e
 
@@ -16,7 +17,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 sides=("$@")
 if [ ${#sides[@]} -eq 0 ]; then
     # 3.11 on Rocky Linux 9, 3.13 on Debian 13: the versions of the NS8 core
-    sides=(server 3.11 3.13)
+    sides=(server 3.11 3.13 ui)
 fi
 
 run_in_python() {
@@ -38,6 +39,17 @@ for side in "${sides[@]}"; do
     3.11 | 3.13)
         echo "== module scripts on Python ${side}"
         run_in_python "docker.io/library/python:${side}-slim" "-r tests/unit/pythonreq.txt" tests/unit/module
+        ;;
+    ui)
+        # The image that builds the UI, so a Renovate update is tested as it is
+        image=$(sed -n 's|.*\(docker\.io/library/node:[^ ]*\).*|\1|p' "${root}/build-images.sh")
+        if [ -z "${image}" ]; then
+            echo "No Node.js image found in build-images.sh" 1>&2
+            exit 1
+        fi
+        echo "== admin UI on ${image}"
+        podman run --rm --security-opt label=disable --volume "${root}:/src:ro" --workdir /src \
+            "${image}" node --test tests/unit/ui/
         ;;
     *)
         echo "Unknown side: ${side}" 1>&2
