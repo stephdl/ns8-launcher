@@ -22,18 +22,18 @@
         <span>{{ $t("status.title") }}</span>
       </cv-side-nav-link>
       <cv-side-nav-link
-        @click="goToAppPage(instanceName, 'settings')"
-        :class="{ 'current-page': isLinkActive('settings') }"
-      >
-        <template v-slot:nav-icon><Settings20 /></template>
-        <span>{{ $t("settings.title") }}</span>
-      </cv-side-nav-link>
-      <cv-side-nav-link
         @click="goToAppPage(instanceName, 'apps')"
         :class="{ 'current-page': isLinkActive('apps') }"
       >
         <template v-slot:nav-icon><Apps20 /></template>
         <span>{{ $t("apps.title") }}</span>
+      </cv-side-nav-link>
+      <cv-side-nav-link
+        @click="goToAppPage(instanceName, 'support')"
+        :class="{ 'current-page': isLinkActive('support') }"
+      >
+        <template v-slot:nav-icon><Help20 /></template>
+        <span>{{ $t("support.title") }}</span>
       </cv-side-nav-link>
       <cv-side-nav-link
         @click="goToAppPage(instanceName, 'appearance')"
@@ -43,11 +43,11 @@
         <span>{{ $t("appearance.title") }}</span>
       </cv-side-nav-link>
       <cv-side-nav-link
-        @click="goToAppPage(instanceName, 'support')"
-        :class="{ 'current-page': isLinkActive('support') }"
+        @click="goToAppPage(instanceName, 'settings')"
+        :class="{ 'current-page': isLinkActive('settings') }"
       >
-        <template v-slot:nav-icon><Help20 /></template>
-        <span>{{ $t("support.title") }}</span>
+        <template v-slot:nav-icon><Settings20 /></template>
+        <span>{{ $t("settings.title") }}</span>
       </cv-side-nav-link>
       <cv-side-nav-link
         @click="goToAppPage(instanceName, 'about')"
