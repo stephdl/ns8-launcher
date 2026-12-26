@@ -22,16 +22,15 @@
         "open_webapp": "Abrir launcher",
         "configure": "Configurar",
         "app_images": "Imagem do aplicativo | Imagens do aplicativo",
-        "app_volumes": "Volume do aplicativo | Volumes do aplicativo",
         "installation_node": "Nó de instalação",
         "node": "Nó",
         "name": "Nome",
         "size": "Tamanho",
         "created": "Criado",
-        "mount": "Ponto de montagem",
         "no_services": "Nenhum serviço",
+        "all_services_running": "Todos os serviços estão em execução",
+        "service_failed": "Com falha",
         "no_images": "Nenhuma imagem",
-        "no_volumes": "Nenhum volume",
         "go_to_node_details": "Ver detalhes do nó"
     },
     "error": {
