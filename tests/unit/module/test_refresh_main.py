@@ -132,7 +132,7 @@ def read_result():
 
 def test_full_cluster(refresh, cluster, capsys):
     refresh.main()
-    assert read_result() == {"updated": NOW, "apps": [
+    assert read_result() == {"updated": NOW, "failed_nodes": [], "apps": [
         app(id="mail10-rspamd", module="mail10", name="Company Mail", host="mail10.example.org",
             url="https://mail10.example.org/rspamd", logo="/logos/mail.png", traefik="traefik1"),
         app(id="ghost3", module="", name="ghost.example.org", host="ghost.example.org",
@@ -179,6 +179,7 @@ def test_traefik_that_fails_keeps_its_previous_apps(refresh, cluster, capsys):
     assert old1 not in apps
     assert [a["id"] for a in apps] == ["mail10-rspamd", "ghost3", "mail1", "mail1", "old2"]
     assert "list-routes failed on traefik2" in capsys.readouterr().err
+    assert read_result()["failed_nodes"] == [2]
 
 
 def test_traefik_that_raises_keeps_its_previous_apps(refresh, cluster):
@@ -187,6 +188,7 @@ def test_traefik_that_raises_keeps_its_previous_apps(refresh, cluster):
     cluster.routes["traefik2"] = ConnectionError("down")
     refresh.main()
     assert old2 in read_result()["apps"]
+    assert read_result()["failed_nodes"] == [2]
 
 
 def test_every_traefik_fails(refresh, cluster):
@@ -197,6 +199,7 @@ def test_every_traefik_fails(refresh, cluster):
     cluster.routes = {"traefik1": done([], 1), "traefik2": done([], 1)}
     refresh.main()
     assert read_result()["apps"] == [old1, old2]
+    assert read_result()["failed_nodes"] == [1, 2]
 
 
 def test_previous_apps_without_traefik_are_dropped(refresh, cluster):
@@ -227,6 +230,7 @@ def test_single_traefik_that_raises_keeps_its_previous_apps(refresh, cluster, mo
     cluster.runp_error = RuntimeError("task failed")
     refresh.main()
     assert read_result()["apps"] == [old1]
+    assert read_result()["failed_nodes"] == [1]
 
 
 def test_single_traefik_that_answers(refresh, cluster, monkeypatch):
@@ -242,7 +246,7 @@ def test_no_traefik_writes_an_empty_list(refresh, cluster, monkeypatch):
         monkeypatch.delitem(MODULE_NODE, key)
     write_previous([app(id="old1")])
     refresh.main()
-    assert read_result() == {"updated": NOW, "apps": []}
+    assert read_result() == {"updated": NOW, "failed_nodes": [], "apps": []}
     assert [c[0] for c in cluster.calls] == ["run"]
 
 
@@ -296,3 +300,17 @@ def test_failed_logo_download_keeps_the_app(refresh, cluster, monkeypatch):
     assert len(apps) == 5
     assert {a["logo"] for a in apps} == {""}
     assert os.listdir("launcher/logos") == ["mail.png.failed"]
+
+
+def test_two_traefik_on_one_node_name_it_once(refresh, cluster, monkeypatch):
+    monkeypatch.setitem(MODULE_NODE, "traefik2", "1")
+    cluster.routes = {"traefik1": done([], 1), "traefik2": done([], 1)}
+    refresh.main()
+    assert read_result()["failed_nodes"] == [1]
+
+
+def test_failed_nodes_are_cleared_when_all_answer(refresh, cluster):
+    with open("launcher/apps.json", "w") as fp:
+        json.dump({"updated": 1, "failed_nodes": [2], "apps": []}, fp)
+    refresh.main()
+    assert read_result()["failed_nodes"] == []
