@@ -125,7 +125,8 @@
         "warning_timer_stopped_description": "A atualização de hora a hora está parada. Guarde novamente a página Configurações para a iniciar."
     },
     "about": {
-        "title": "Sobre"
+        "title": "Sobre",
+        "instance_not_listed": "{instance} não está na lista de módulos instalados"
     },
     "action": {
         "list-backup-repositories": "Listar repositórios de backup",

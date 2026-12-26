@@ -125,7 +125,8 @@
         "warning_timer_stopped_description": "Orduroko freskatzea geldituta dago. Gorde berriro Ezarpenak orria abiarazteko."
     },
     "about": {
-        "title": "Honi buruz"
+        "title": "Honi buruz",
+        "instance_not_listed": "{instance} ez dago instalatutako moduluen zerrendan"
     },
     "action": {
         "list-backup-repositories": "Babeskopien biltegiak ikusi",

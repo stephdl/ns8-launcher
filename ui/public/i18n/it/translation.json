@@ -145,7 +145,8 @@
         "cannot_create_task": "Impossibile eseguire task {action}"
     },
     "about": {
-        "title": "Informazioni"
+        "title": "Informazioni",
+        "instance_not_listed": "{instance} non è nell'elenco dei moduli installati"
     },
     "pagination": {
         "items_per_page": "Elementi per pagina:",

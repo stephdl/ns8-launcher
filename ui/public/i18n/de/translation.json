@@ -125,7 +125,8 @@
         "warning_timer_stopped_description": "Die stündliche Aktualisierung ist angehalten. Speichern Sie die Einstellungsseite erneut, um sie zu starten."
     },
     "about": {
-        "title": "Über"
+        "title": "Über",
+        "instance_not_listed": "{instance} steht nicht in der Liste der installierten Module"
     },
     "action": {
         "list-backup-repositories": "Liste der Datensicherungs-Speicherort",

@@ -18,6 +18,12 @@
           :description="error.version"
           :showCloseButton="false"
         />
+        <NsInlineNotification
+          v-if="isInstanceNotListed"
+          kind="error"
+          :title="$t('about.instance_not_listed', { instance: instanceName })"
+          :showCloseButton="false"
+        />
       </cv-column>
     </cv-row>
     <cv-row>
@@ -70,7 +76,7 @@
                   class="version-skeleton"
                 ></cv-skeleton-text>
                 <span v-else>
-                  {{ version }}
+                  {{ version || "-" }}
                 </span>
               </span>
             </div>
@@ -189,6 +195,7 @@ export default {
       urlCheckInterval: null,
       app: null,
       version: "",
+      isInstanceNotListed: false,
       error: {
         moduleInfo: "",
         version: "",
@@ -253,7 +260,11 @@ export default {
         }
       }
       const app = apps.find((el) => el.id == this.instanceName);
-      this.version = app.version;
+      if (app) {
+        this.version = app.version;
+      } else {
+        this.isInstanceNotListed = true;
+      }
       this.loading.version = false;
     },
   },
