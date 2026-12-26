@@ -134,12 +134,13 @@ export default {
   created() {
     this.$set(this.error, "logo", "");
     this.getSettings();
-    this.runTask(
-      "get-configuration",
-      {},
-      (taskContext, taskResult) => (this.host = taskResult.output.host),
-      () => {}
-    );
+    this.runModuleTask({
+      action: "get-configuration",
+      data: {},
+      completed: (output) => (this.host = output.host),
+      aborted: () => {},
+      failed: () => {},
+    });
   },
   beforeRouteEnter(to, from, next) {
     next((vm) => {

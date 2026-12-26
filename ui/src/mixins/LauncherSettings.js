@@ -2,11 +2,12 @@
 // Copyright (C) 2026 Nethesis S.r.l.
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-import to from "await-to-js";
+import ModuleTask from "@/mixins/moduleTask";
 
 // set-settings replaces the whole page content, so every page loads the
 // full settings and sends them back with its own part changed.
 export default {
+  mixins: [ModuleTask],
   data() {
     return {
       settings: {
@@ -24,36 +25,17 @@ export default {
     };
   },
   methods: {
-    runTask(action, data, onCompleted, onAborted, onValidationFailed) {
-      const eventId = this.getUuid();
-      this.core.$root.$once(`${action}-aborted-${eventId}`, onAborted);
-      this.core.$root.$once(`${action}-completed-${eventId}`, onCompleted);
-      if (onValidationFailed) {
-        this.core.$root.$once(
-          `${action}-validation-failed-${eventId}`,
-          onValidationFailed
-        );
-      }
-      return to(
-        this.createModuleTaskForApp(this.instanceName, {
-          action,
-          data,
-          extra: {
-            title: this.$t("action." + action),
-            isNotificationHidden: action.startsWith("get-") || action.startsWith("list-"),
-            eventId,
-          },
-        })
-      );
-    },
     async getSettings() {
       this.loading.getSettings = true;
       this.error.getSettings = "";
-      const [err] = await this.runTask(
-        "get-settings",
-        {},
-        (taskContext, taskResult) => {
-          const output = taskResult.output;
+      const showError = (message) => {
+        this.error.getSettings = message;
+        this.loading.getSettings = false;
+      };
+      await this.runModuleTask({
+        action: "get-settings",
+        data: {},
+        completed: (output) => {
           this.settings = {
             welcome: output.welcome || "",
             support: { url: "", email: "", phone: "", ...output.support },
@@ -67,15 +49,9 @@ export default {
           this.loading.getSettings = false;
           this.onSettingsLoaded && this.onSettingsLoaded();
         },
-        () => {
-          this.error.getSettings = this.$t("error.generic_error");
-          this.loading.getSettings = false;
-        }
-      );
-      if (err) {
-        this.error.getSettings = this.getErrorMessage(err);
-        this.loading.getSettings = false;
-      }
+        aborted: showError,
+        failed: showError,
+      });
     },
     // Resolves once the task ends, true when the settings were saved
     async saveSettings(extra = {}) {
@@ -85,43 +61,43 @@ export default {
       }
       this.loading.setSettings = true;
       this.error.setSettings = "";
-      let settle;
-      const done = new Promise((resolve) => (settle = resolve));
-      const [err] = await this.runTask(
-        "set-settings",
-        { ...this.settings, ...extra },
-        () => {
-          this.loading.setSettings = false;
-          this.getSettings();
-          settle(true);
-        },
-        () => {
-          this.error.setSettings = this.$t("error.generic_error");
-          this.loading.setSettings = false;
-          // Drop the local edits the server did not store
-          this.getSettings();
-          settle(false);
-        },
-        (validationErrors) => {
-          this.loading.setSettings = false;
-          // Schema errors have no message of their own
-          this.error.setSettings = validationErrors
-            .map((e) =>
-              this.$te("settings." + e.error)
-                ? this.$t("settings." + e.error)
-                : this.$t("error.validation_error")
-            )
-            .join(", ");
-          this.getSettings();
-          settle(false);
-        }
-      );
-      if (err) {
-        this.error.setSettings = this.getErrorMessage(err);
-        this.loading.setSettings = false;
-        return false;
-      }
-      return done;
+      return new Promise((resolve) => {
+        this.runModuleTask({
+          action: "set-settings",
+          data: { ...this.settings, ...extra },
+          isNotificationHidden: false,
+          completed: () => {
+            this.loading.setSettings = false;
+            this.getSettings();
+            resolve(true);
+          },
+          aborted: (message) => {
+            this.error.setSettings = message;
+            this.loading.setSettings = false;
+            // Drop the local edits the server did not store
+            this.getSettings();
+            resolve(false);
+          },
+          validationFailed: (validationErrors) => {
+            this.loading.setSettings = false;
+            // Schema errors have no message of their own
+            this.error.setSettings = validationErrors
+              .map((e) =>
+                this.$te("settings." + e.error)
+                  ? this.$t("settings." + e.error)
+                  : this.$t("error.validation_error")
+              )
+              .join(", ");
+            this.getSettings();
+            resolve(false);
+          },
+          failed: (message) => {
+            this.error.setSettings = message;
+            this.loading.setSettings = false;
+            resolve(false);
+          },
+        });
+      });
     },
   },
 };

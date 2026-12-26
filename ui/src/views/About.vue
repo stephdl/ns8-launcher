@@ -159,7 +159,6 @@
 </template>
 
 <script>
-import to from "await-to-js";
 import { mapState } from "vuex";
 import {
   QueryParamService,
@@ -167,11 +166,18 @@ import {
   UtilService,
   PageTitleService,
 } from "@nethserver/ns8-ui-lib";
+import ModuleTask from "@/mixins/moduleTask";
 
 export default {
   name: "About",
   components: {},
-  mixins: [TaskService, QueryParamService, UtilService, PageTitleService],
+  mixins: [
+    TaskService,
+    QueryParamService,
+    UtilService,
+    PageTitleService,
+    ModuleTask,
+  ],
   pageTitle() {
     return this.$t("about.title") + " - " + this.appName;
   },
@@ -226,49 +232,22 @@ export default {
       return this.getAppCategories(app, this.core) || "-";
     },
     async listInstalledModules() {
-      const taskAction = "list-installed-modules";
-      const eventId = this.getUuid();
-
-      // register to task error
-      this.core.$root.$once(
-        `${taskAction}-aborted-${eventId}`,
-        this.listInstalledModulesAborted
-      );
-
-      // register to task completion
-      this.core.$root.$once(
-        `${taskAction}-completed-${eventId}`,
-        this.listInstalledModulesCompleted
-      );
-
-      const res = await to(
-        this.createClusterTaskForApp({
-          action: taskAction,
-          extra: {
-            title: this.$t("action." + taskAction),
-            isNotificationHidden: true,
-            eventId,
-          },
-        })
-      );
-      const err = res[0];
-
-      if (err) {
-        console.error(`error creating task ${taskAction}`, err);
-        this.error.version = this.getErrorMessage(err);
+      const showError = (message) => {
+        this.error.version = message;
         this.loading.version = false;
-        return;
-      }
+      };
+      await this.runModuleTask({
+        target: "cluster",
+        action: "list-installed-modules",
+        completed: this.listInstalledModulesCompleted,
+        aborted: showError,
+        failed: showError,
+      });
     },
-    listInstalledModulesAborted(taskResult, taskContext) {
-      console.error(`${taskContext.action} aborted`, taskResult);
-      this.error.version = this.$t("error.generic_error");
-      this.loading.version = false;
-    },
-    listInstalledModulesCompleted(taskContext, taskResult) {
+    listInstalledModulesCompleted(output) {
       let apps = [];
 
-      for (let instanceList of Object.values(taskResult.output)) {
+      for (let instanceList of Object.values(output)) {
         for (let instance of instanceList) {
           apps.push(instance);
         }
