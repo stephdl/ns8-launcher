@@ -348,21 +348,18 @@ export default {
   watch: {
     isPasswordPortalEnabled(enabled) {
       if (enabled && !this.passwordPortalUrl) {
-        this.suggestPasswordPortal();
+        this.fillPasswordPortal();
       }
     },
-    ldapDomain(domain) {
+    ldapDomain() {
       // Drop any suggestion still running for the previous domain
       this.suggestToken++;
       this.loading.suggestPasswordPortal = false;
-      if (!this.isPasswordPortalEnabled || !domain) {
-        return;
-      }
-      // A portal URL belongs to one domain: propose a new one when the domain changes
-      if (domain === this.saved.domain && this.savedPortalUrl) {
-        this.passwordPortalUrl = this.savedPortalUrl;
-      } else {
-        this.suggestPasswordPortal();
+      // A portal URL belongs to one domain
+      this.passwordPortalUrl = "";
+      this.passwordPortalHelper = "";
+      if (this.isPasswordPortalEnabled) {
+        this.fillPasswordPortal();
       }
     },
   },
@@ -510,6 +507,13 @@ export default {
           validationFailed: fail,
         });
       });
+    },
+    fillPasswordPortal() {
+      if (this.ldapDomain === this.saved.domain && this.savedPortalUrl) {
+        this.passwordPortalUrl = this.savedPortalUrl;
+      } else {
+        this.suggestPasswordPortal();
+      }
     },
     // Same URL as the "User portal" link of the core domain page:
     // the FQDN of the node running the first provider of the domain
