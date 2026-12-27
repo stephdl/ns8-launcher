@@ -109,6 +109,7 @@
               :label="category"
               filter
               :clear-aria-label="$t('common.delete')"
+              :disabled="loading.setSettings"
               @remove="removeCategory(category)"
             />
           </div>
@@ -186,6 +187,61 @@
       <template slot="secondary-button">{{ $t("common.cancel") }}</template>
       <template slot="primary-button">{{ $t("common.save") }}</template>
     </NsModal>
+    <NsModal
+      kind="danger"
+      :visible="!!deletingCategory"
+      :is-loading="loading.setSettings"
+      :primary-button-disabled="deleteBlocked"
+      @modal-hidden="deletingCategory = ''"
+      @primary-click="confirmRemoveCategory"
+    >
+      <template slot="title">{{ $t("apps.delete_category") }}</template>
+      <template slot="content">
+        <!-- Takes the focus: on the main button a second Enter would confirm -->
+        <div tabindex="0" data-modal-primary-focus>
+          <template v-if="deletingCategory">
+            <p class="mg-bottom long-name">
+              {{
+                $t("apps.delete_category_confirm", { name: deletingCategory })
+              }}
+            </p>
+            <p>
+              {{
+                $tc("apps.category_apps_count", usage.apps, {
+                  count: usage.apps,
+                })
+              }}
+            </p>
+            <p class="mg-bottom">
+              {{
+                $tc("apps.category_links_count", usage.links, {
+                  count: usage.links,
+                })
+              }}
+            </p>
+            <p v-if="usage.apps || usage.links" class="mg-bottom">
+              {{ $t("apps.delete_category_effect") }}
+            </p>
+          </template>
+        </div>
+        <NsInlineNotification
+          v-if="error.getSettings"
+          kind="error"
+          :title="$t('action.get-settings')"
+          :description="error.getSettings"
+          :showCloseButton="false"
+        />
+        <NsInlineNotification
+          v-if="error.setSettings"
+          kind="error"
+          :title="$t('action.set-settings')"
+          :description="error.setSettings"
+          :showCloseButton="false"
+        />
+      </template>
+      <template slot="secondary-button">{{ $t("common.cancel") }}</template>
+      <template slot="primary-button">{{ $t("common.delete") }}</template>
+    </NsModal>
   </cv-grid>
 </template>
 
@@ -202,6 +258,7 @@ import Renew20 from "@carbon/icons-vue/es/renew/20";
 import View20 from "@carbon/icons-vue/es/view/20";
 import ViewOff20 from "@carbon/icons-vue/es/view--off/20";
 import LauncherSettings from "@/mixins/LauncherSettings";
+import { categoryUsage, withoutCategory } from "@/categoryRules";
 
 export default {
   name: "Apps",
@@ -220,6 +277,7 @@ export default {
       tableColumns: ["name", "host", "category", "groups"],
       editing: null,
       newCategory: "",
+      deletingCategory: "",
       authMode: "public",
       groups: [],
     };
@@ -241,6 +299,21 @@ export default {
           hidden: "hidden" in override ? override.hidden : !!app.default_hidden,
         };
       });
+    },
+    usage() {
+      return categoryUsage(
+        this.settings,
+        this.discovered,
+        this.deletingCategory
+      );
+    },
+    // A save replaces the whole file: never send settings that were not read
+    deleteBlocked() {
+      return (
+        this.loading.getSettings ||
+        this.loading.setSettings ||
+        !!this.error.getSettings
+      );
     },
     groupOptions() {
       return this.groups.map((g) => ({ name: g.group, label: g.group, value: g.group, description: g.description }));
@@ -264,6 +337,13 @@ export default {
   beforeRouteLeave(to, from, next) {
     clearInterval(this.urlCheckInterval);
     next();
+  },
+  watch: {
+    "settings.categories"(categories) {
+      if (!categories.includes(this.deletingCategory)) {
+        this.deletingCategory = "";
+      }
+    },
   },
   methods: {
     async getAuthMode() {
@@ -371,16 +451,19 @@ export default {
       this.saveSettings();
     },
     removeCategory(category) {
-      this.settings.categories = this.settings.categories.filter((c) => c !== category);
-      const apps = {};
-      for (const [id, override] of Object.entries(this.settings.apps)) {
-        apps[id] = override.category === category ? { ...override, category: undefined } : override;
+      // cv-tag emits on Enter even when disabled
+      if (this.loading.setSettings) return;
+      this.error.setSettings = "";
+      this.deletingCategory = category;
+    },
+    async confirmRemoveCategory() {
+      if (this.deleteBlocked || !this.deletingCategory) return;
+      const parts = withoutCategory(this.settings, this.deletingCategory);
+      if (await this.saveSettings(parts)) {
+        // The next save must not send the category back before the reread ends
+        Object.assign(this.settings, parts);
+        this.deletingCategory = "";
       }
-      this.settings.apps = JSON.parse(JSON.stringify(apps));
-      this.settings.links = this.settings.links.map((link) =>
-        link.category === category ? { ...link, category: "" } : link
-      );
-      this.saveSettings();
     },
   },
 };
@@ -401,6 +484,9 @@ export default {
 }
 .description {
   max-width: 48rem;
+}
+.long-name {
+  overflow-wrap: break-word;
 }
 .hidden {
   opacity: 0.6;

@@ -19,7 +19,7 @@
         />
       </cv-column>
     </cv-row>
-    <cv-row v-if="error.setSettings && !editing">
+    <cv-row v-if="error.setSettings && !editing && !deleting">
       <cv-column>
         <NsInlineNotification
           kind="error"
@@ -179,6 +179,42 @@
       <template slot="secondary-button">{{ $t("common.cancel") }}</template>
       <template slot="primary-button">{{ $t("common.save") }}</template>
     </NsModal>
+    <NsModal
+      kind="danger"
+      :visible="!!deleting"
+      :is-loading="loading.setSettings"
+      :primary-button-disabled="saveBlocked"
+      @modal-hidden="closeDelete"
+      @primary-click="confirmDelete"
+    >
+      <template slot="title">{{ $t("support.delete_link") }}</template>
+      <template slot="content">
+        <!-- Takes the focus: on the main button a second Enter would confirm -->
+        <div tabindex="0" data-modal-primary-focus>
+          <p v-if="deleting" class="mg-bottom long-name">
+            {{
+              $t("support.delete_link_confirm", { name: deleting.link.name })
+            }}
+          </p>
+        </div>
+        <NsInlineNotification
+          v-if="error.getSettings"
+          kind="error"
+          :title="$t('action.get-settings')"
+          :description="error.getSettings"
+          :showCloseButton="false"
+        />
+        <NsInlineNotification
+          v-if="error.setSettings"
+          kind="error"
+          :title="$t('action.set-settings')"
+          :description="error.setSettings"
+          :showCloseButton="false"
+        />
+      </template>
+      <template slot="secondary-button">{{ $t("common.cancel") }}</template>
+      <template slot="primary-button">{{ $t("common.delete") }}</template>
+    </NsModal>
   </cv-grid>
 </template>
 
@@ -192,7 +228,12 @@ import {
   PageTitleService,
 } from "@nethserver/ns8-ui-lib";
 import LauncherSettings from "@/mixins/LauncherSettings";
-import { mergeContacts, withLink, withoutLink } from "@/supportRules";
+import {
+  linkIndex,
+  mergeContacts,
+  withLink,
+  withoutLink,
+} from "@/supportRules";
 
 const URL_PATTERN = /^https?:\/\/\S+$/;
 
@@ -208,6 +249,8 @@ export default {
       urlCheckInterval: null,
       tablePage: [],
       editing: null,
+      // The link to delete: where it was, and what it was
+      deleting: null,
       // The form has its own copy: "settings" only holds what the server has
       contacts: { url: "", email: "", phone: "" },
     };
@@ -239,6 +282,12 @@ export default {
     next();
   },
   watch: {
+    "settings.links"(links) {
+      if (!this.deleting) return;
+      const index = linkIndex(links, this.deleting.index, this.deleting.link);
+      if (index < 0) this.deleting = null;
+      else this.deleting.index = index;
+    },
     "settings.support"(stored, previous) {
       this.contacts = mergeContacts(this.contacts, previous, stored);
     },
@@ -276,7 +325,25 @@ export default {
     },
     deleteLink(index) {
       if (this.saveBlocked) return;
-      this.saveSettings({ links: withoutLink(this.settings.links, index) });
+      this.error.setSettings = "";
+      this.deleting = { index, link: { ...this.settings.links[index] } };
+    },
+    closeDelete() {
+      // Also fires when the page closes the window: keep the error it must show
+      if (!this.deleting) return;
+      if (!this.loading.setSettings) this.error.setSettings = "";
+      this.deleting = null;
+    },
+    async confirmDelete() {
+      if (this.saveBlocked || !this.deleting) return;
+      const { index: old, link } = this.deleting;
+      const index = linkIndex(this.settings.links, old, link);
+      if (index < 0) {
+        this.deleting = null;
+        return;
+      }
+      const links = withoutLink(this.settings.links, index);
+      if (await this.saveSettings({ links })) this.deleting = null;
     },
   },
 };
@@ -300,6 +367,9 @@ export default {
 }
 .description {
   margin-top: $spacing-03;
+}
+.long-name {
+  overflow-wrap: break-word;
 }
 // Carbon gives dropdowns and text inputs different widths: line them up
 .modal-form .bx--form-item,

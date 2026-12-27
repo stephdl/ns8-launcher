@@ -15,6 +15,13 @@ export function withoutLink(links, index) {
   return links.filter((link, i) => i !== index);
 }
 
+// A read can move or change a link: find the one with the same content, or -1
+export function linkIndex(links, index, link) {
+  const wanted = JSON.stringify(link);
+  const isWanted = (other) => JSON.stringify(other) === wanted;
+  return isWanted(links[index]) ? index : links.findIndex(isWanted);
+}
+
 // A field the admin did not touch follows the server, a typed one stays
 export function mergeContacts(typed, previous, stored) {
   const contacts = {};

@@ -186,7 +186,12 @@
     "new_category": "New category",
     "add_category": "Add category",
     "category_exists": "This category already exists",
-    "cannot_list_groups": "Cannot list the groups of the user domain"
+    "cannot_list_groups": "Cannot list the groups of the user domain",
+    "delete_category": "Delete category",
+    "delete_category_confirm": "Delete the category \"{name}\"?",
+    "category_apps_count": "No application uses it. | 1 application uses it. | {count} applications use it.",
+    "category_links_count": "No link uses it. | 1 link uses it. | {count} links use it.",
+    "delete_category_effect": "The applications and links that use it stay, without a category."
   },
   "appearance": {
     "title": "Appearance",
@@ -213,7 +218,9 @@
     "edit_link": "Edit link",
     "link_name": "Name",
     "link_url": "URL",
-    "no_links": "No external links"
+    "no_links": "No external links",
+    "delete_link": "Delete link",
+    "delete_link_confirm": "Delete the link \"{name}\"?"
   },
   "access": {
     "title": "Access check",

@@ -186,7 +186,12 @@
         "new_category": "Kategoria berria",
         "add_category": "Gehitu kategoria",
         "category_exists": "Kategoria hau badago dagoeneko",
-        "cannot_list_groups": "Ezin dira erabiltzaile-domeinuko taldeak zerrendatu"
+        "cannot_list_groups": "Ezin dira erabiltzaile-domeinuko taldeak zerrendatu",
+        "delete_category": "Ezabatu kategoria",
+        "delete_category_confirm": "\"{name}\" kategoria ezabatu?",
+        "category_apps_count": "Aplikazio batek ere ez du erabiltzen. | Aplikazio 1ek erabiltzen du. | {count} aplikaziok erabiltzen dute.",
+        "category_links_count": "Esteka batek ere ez du erabiltzen. | Esteka 1ek erabiltzen du. | {count} estekak erabiltzen dute.",
+        "delete_category_effect": "Kategoria erabiltzen duten aplikazioak eta estekak mantendu egiten dira, kategoriarik gabe."
     },
     "appearance": {
         "title": "Itxura",
@@ -213,7 +218,9 @@
         "edit_link": "Editatu esteka",
         "link_name": "Izena",
         "link_url": "URLa",
-        "no_links": "Kanpoko estekarik ez"
+        "no_links": "Kanpoko estekarik ez",
+        "delete_link": "Ezabatu esteka",
+        "delete_link_confirm": "\"{name}\" esteka ezabatu?"
     },
     "access": {
         "title": "Sarbide-egiaztapena",

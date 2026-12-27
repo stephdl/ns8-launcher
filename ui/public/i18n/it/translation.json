@@ -186,7 +186,12 @@
         "new_category": "Nuova categoria",
         "add_category": "Aggiungi categoria",
         "category_exists": "Questa categoria esiste già",
-        "cannot_list_groups": "Impossibile elencare i gruppi del dominio utenti"
+        "cannot_list_groups": "Impossibile elencare i gruppi del dominio utenti",
+        "delete_category": "Elimina categoria",
+        "delete_category_confirm": "Eliminare la categoria \"{name}\"?",
+        "category_apps_count": "Nessuna applicazione la usa. | 1 applicazione la usa. | {count} applicazioni la usano.",
+        "category_links_count": "Nessun link la usa. | 1 link la usa. | {count} link la usano.",
+        "delete_category_effect": "Le applicazioni e i link che la usano restano, senza categoria."
     },
     "appearance": {
         "title": "Aspetto",
@@ -213,7 +218,9 @@
         "edit_link": "Modifica link",
         "link_name": "Nome",
         "link_url": "URL",
-        "no_links": "Nessun link esterno"
+        "no_links": "Nessun link esterno",
+        "delete_link": "Elimina link",
+        "delete_link_confirm": "Eliminare il link \"{name}\"?"
     },
     "access": {
         "title": "Verifica accesso",
