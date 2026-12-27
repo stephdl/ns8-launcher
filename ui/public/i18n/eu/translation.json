@@ -62,7 +62,8 @@
         "go_to_tls_certificates": "Joan TLS ziurtagirietara",
         "lets_encrypt_disabled_title": "Traefik berrabiaraziko da",
         "lets_encrypt_disabled_description": "Aplikazioa aldi baterako ez da erabilgarri egongo, eta {node} nodora konektatutako HTTP bezeroek deskonexio labur bat izango dute.",
-        "cannot_obtain_certificate": "Ezin da Let's Encrypt ziurtagiria lortu"
+        "cannot_obtain_certificate": "Ezin da Let's Encrypt ziurtagiria lortu",
+        "configuration_not_read": "Ezin izan da gordetako konfigurazioa irakurri, beraz ez da ezer gorde. Saiatu berriro."
     },
     "common": {
         "required": "Beharrezkoa",

@@ -40,7 +40,12 @@
           @submit.prevent="configureModule"
           @mousedown.capture="markPointerPress"
           @focusin="keepFocusClear"
-          :class="['settings-form', { 'save-failed': error.configureModule }]"
+          :class="[
+            'settings-form',
+            {
+              'save-failed': error.configureModule || error.checkConfiguration,
+            },
+          ]"
         >
           <cv-tile light class="settings-section">
             <div class="section-intro">
@@ -54,7 +59,11 @@
                 v-model.trim="host"
                 class="mg-bottom maxwidth"
                 :invalid-message="error.host"
-                :disabled="loading.getConfiguration || loading.configureModule"
+                :disabled="
+                  loading.getConfiguration ||
+                  loading.checkConfiguration ||
+                  loading.configureModule
+                "
                 ref="host"
               />
               <NsToggle
@@ -236,11 +245,19 @@
               :showCloseButton="false"
               class="save-error"
             />
+            <NsInlineNotification
+              v-if="error.checkConfiguration"
+              kind="error"
+              :title="$t('action.get-configuration')"
+              :description="error.checkConfiguration"
+              :showCloseButton="false"
+              class="save-error"
+            />
             <NsButton
               ref="save"
               kind="primary"
               :icon="Save20"
-              :loading="loading.configureModule"
+              :loading="loading.checkConfiguration || loading.configureModule"
               :disabled="saveDisabled"
               >{{ $t("settings.save") }}</NsButton
             >
@@ -328,6 +345,7 @@ export default {
       isConfirmingPublic: false,
       loading: {
         getConfiguration: false,
+        checkConfiguration: false,
         configureModule: false,
         getStatus: false,
         suggestPasswordPortal: false,
@@ -335,6 +353,7 @@ export default {
       suggestToken: 0,
       error: {
         getConfiguration: "",
+        checkConfiguration: "",
         configureModule: "",
         host: "",
         lets_encrypt: "",
@@ -375,6 +394,7 @@ export default {
     stillLoading() {
       return (
         this.loading.getConfiguration ||
+        this.loading.checkConfiguration ||
         this.loading.configureModule ||
         this.loading.getStatus
       );
@@ -399,6 +419,7 @@ export default {
       return (
         !this.isConfigurationRead ||
         this.loading.getConfiguration ||
+        this.loading.checkConfiguration ||
         this.loading.configureModule ||
         this.loading.suggestPasswordPortal ||
         (this.authMode === "ldap" && this.noUserDomain)
@@ -695,11 +716,14 @@ export default {
       }
     },
     // Also reached with Enter in a field, whatever the state of the button
-    configureModule() {
+    async configureModule() {
       if (this.isConfirmingPublic || this.saveDisabled) {
         return;
       }
       if (!this.validateConfigureModule()) {
+        return;
+      }
+      if (this.authMode !== "ldap" && !(await this.readSavedAgain())) {
         return;
       }
       if (needsConfirmation(this.saved, this.form)) {
@@ -707,6 +731,27 @@ export default {
         return;
       }
       this.saveConfiguration();
+    },
+    // The login may have been turned on since the page was opened
+    async readSavedAgain() {
+      this.loading.checkConfiguration = true;
+      const wasLdap = this.saved.authMode === "ldap";
+      try {
+        this.keepSaved(await this.taskOutput({ action: "get-configuration" }));
+      } catch (err) {
+        console.error("cannot read the configuration before the save", err);
+        this.error.checkConfiguration = this.$t(
+          "settings.configuration_not_read"
+        );
+        return false;
+      } finally {
+        this.loading.checkConfiguration = false;
+      }
+      // The number in the warning dates from before the login
+      if (!wasLdap && this.saved.authMode === "ldap") {
+        this.getRestrictedCount();
+      }
+      return true;
     },
     cancelPublic() {
       this.isConfirmingPublic = false;

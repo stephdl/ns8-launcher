@@ -62,7 +62,8 @@
         "go_to_tls_certificates": "Zu den TLS-Zertifikaten",
         "lets_encrypt_disabled_title": "Traefik wird neu gestartet",
         "lets_encrypt_disabled_description": "Die Anwendung ist vorübergehend nicht verfügbar, und HTTP-Clients, die mit dem Knoten {node} verbunden sind, werden kurz getrennt.",
-        "cannot_obtain_certificate": "Let's-Encrypt-Zertifikat kann nicht bezogen werden"
+        "cannot_obtain_certificate": "Let's-Encrypt-Zertifikat kann nicht bezogen werden",
+        "configuration_not_read": "Die gespeicherte Konfiguration konnte nicht gelesen werden, daher wurde nichts gespeichert. Versuchen Sie es erneut."
     },
     "common": {
         "required": "erforderlich",

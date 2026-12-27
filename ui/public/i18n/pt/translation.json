@@ -62,7 +62,8 @@
         "go_to_tls_certificates": "Ir para Certificados TLS",
         "lets_encrypt_disabled_title": "O Traefik será reiniciado",
         "lets_encrypt_disabled_description": "A aplicação ficará temporariamente indisponível e os clientes HTTP ligados ao nó {node} terão uma breve interrupção.",
-        "cannot_obtain_certificate": "Não é possível obter o certificado Let's Encrypt"
+        "cannot_obtain_certificate": "Não é possível obter o certificado Let's Encrypt",
+        "configuration_not_read": "Não foi possível ler a configuração guardada, por isso nada foi guardado. Tente novamente."
     },
     "common": {
         "required": "Obrigatório",

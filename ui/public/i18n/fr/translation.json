@@ -121,7 +121,8 @@
     "go_to_tls_certificates": "Voir les certificats TLS",
     "lets_encrypt_disabled_title": "Traefik va redémarrer",
     "lets_encrypt_disabled_description": "L'application sera temporairement indisponible et les clients HTTP connectés au node {node} subiront une brève déconnexion.",
-    "cannot_obtain_certificate": "Impossible d'obtenir le certificat Let's Encrypt"
+    "cannot_obtain_certificate": "Impossible d'obtenir le certificat Let's Encrypt",
+    "configuration_not_read": "La configuration enregistrée n'a pas pu être lue, rien n'a donc été enregistré. Réessayez."
   },
   "about": {
     "title": "À propos",

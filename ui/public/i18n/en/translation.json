@@ -113,7 +113,8 @@
     "go_to_tls_certificates": "Go to TLS certificates",
     "lets_encrypt_disabled_title": "Traefik will be restarted",
     "lets_encrypt_disabled_description": "The application will be temporarily unavailable, and HTTP clients connected to node {node} will experience a brief disconnection.",
-    "cannot_obtain_certificate": "Cannot obtain Let's Encrypt certificate"
+    "cannot_obtain_certificate": "Cannot obtain Let's Encrypt certificate",
+    "configuration_not_read": "The stored configuration could not be read, so nothing was saved. Try again."
   },
   "about": {
     "title": "About",
