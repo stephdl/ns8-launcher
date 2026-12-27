@@ -113,7 +113,8 @@
         "go_to_tls_certificates": "Vai a Certificati TLS",
         "lets_encrypt_disabled_title": "Traefik verrà riavviato",
         "lets_encrypt_disabled_description": "L'applicazione sarà temporaneamente non disponibile e i client HTTP connessi al nodo {node} subiranno una breve disconnessione.",
-        "cannot_obtain_certificate": "Impossibile ottenere il certificato Let's Encrypt"
+        "cannot_obtain_certificate": "Impossibile ottenere il certificato Let's Encrypt",
+        "configuration_not_read": "Impossibile leggere la configurazione salvata, quindi non è stato salvato nulla. Riprova."
     },
     "error": {
         "error": "Errore",
@@ -126,7 +127,8 @@
         "generic_error": "Qualcosa è andato storto",
         "401": "Autenticazione non valida",
         "403": "Operazione non autorizzata",
-        "cannot_retrieve_configuration": "Impossibile recuperare la configurazione"
+        "cannot_retrieve_configuration": "Impossibile recuperare la configurazione",
+        "settings_not_read": "{reason}. Non è possibile salvare nulla finché le impostazioni non vengono lette. Ricarica la pagina per riprovare."
     },
     "action": {
         "configure-module": "Configura modulo",

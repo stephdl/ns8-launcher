@@ -14,7 +14,9 @@
         <NsInlineNotification
           kind="error"
           :title="$t('action.get-settings')"
-          :description="error.getSettings"
+          :description="
+            $t('error.settings_not_read', { reason: error.getSettings })
+          "
           :showCloseButton="false"
         />
       </cv-column>
@@ -24,11 +26,11 @@
         <cv-tile light>
           <cv-form @submit.prevent="save">
             <NsTextInput
-              v-model.trim="settings.welcome"
+              v-model.trim="welcome"
               :label="$t('appearance.welcome')"
               :placeholder="$t('appearance.welcome_default')"
               :helper-text="$t('appearance.welcome_helper')"
-              :disabled="loading.getSettings || loading.setSettings"
+              :disabled="saveBlocked"
               maxlength="200"
               class="mg-bottom maxwidth"
             />
@@ -52,6 +54,7 @@
                       kind="secondary"
                       :icon="Upload20"
                       type="button"
+                      :disabled="saveBlocked"
                       @click="$refs.logoFile.click()"
                       >{{ $t("appearance.upload_logo") }}</NsButton
                     >
@@ -60,6 +63,7 @@
                       kind="ghost"
                       :icon="Reset20"
                       type="button"
+                      :disabled="saveBlocked"
                       @click="resetLogo"
                       >{{ $t("appearance.reset_logo") }}</NsButton
                     >
@@ -79,8 +83,8 @@
             <NsButton
               kind="primary"
               :icon="Save20"
-              :loading="loading.setSettings"
-              :disabled="loading.getSettings || loading.setSettings"
+              :loading="loading.getSettings || loading.setSettings"
+              :disabled="saveBlocked"
               >{{ $t("common.save") }}</NsButton
             >
           </cv-form>
@@ -118,6 +122,8 @@ export default {
       Reset20,
       Upload20,
       host: "",
+      // The form has its own copy: "settings" only holds what the server has
+      welcome: "",
       logoData: null,
       logoPreview: "",
       logoReset: false,
@@ -153,6 +159,9 @@ export default {
     next();
   },
   methods: {
+    onSettingsLoaded() {
+      this.welcome = this.settings.welcome;
+    },
     onLogoChange(files) {
       this.error.logo = "";
       const file = files && files.length ? files[0] : null;
@@ -181,7 +190,10 @@ export default {
       this.uploaderKey++;
     },
     async save() {
-      const extra = this.logoData === null ? {} : { logo: this.logoData };
+      // Enter in the field submits even when the button is disabled
+      if (this.saveBlocked) return;
+      const extra = { welcome: this.welcome };
+      if (this.logoData !== null) extra.logo = this.logoData;
       if (await this.saveSettings(extra)) {
         this.logoData = null;
         this.logoPreview = "";

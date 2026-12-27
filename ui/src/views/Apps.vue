@@ -14,7 +14,7 @@
         <NsInlineNotification
           kind="error"
           :title="$t('error.error')"
-          :description="error.getSettings || error.setSettings || error.refresh"
+          :description="notReadMessage || error.setSettings || error.refresh"
           :showCloseButton="false"
         />
       </cv-column>
@@ -79,10 +79,16 @@
                 <cv-data-table-cell>{{ row.groups.join(", ") || $t("apps.everyone") }}</cv-data-table-cell>
                 <cv-data-table-cell class="table-overflow-menu-cell">
                   <cv-overflow-menu flip-menu class="table-overflow-menu">
-                    <cv-overflow-menu-item @click="editApp(row)">
+                    <cv-overflow-menu-item
+                      :disabled="saveBlocked"
+                      @click="editApp(row)"
+                    >
                       <NsMenuItem :icon="Edit20" :label="$t('common.edit')" />
                     </cv-overflow-menu-item>
-                    <cv-overflow-menu-item @click="toggleHidden(row)">
+                    <cv-overflow-menu-item
+                      :disabled="saveBlocked"
+                      @click="toggleHidden(row)"
+                    >
                       <NsMenuItem
                         :icon="row.hidden ? View20 : ViewOff20"
                         :label="row.hidden ? $t('apps.show') : $t('apps.hide')"
@@ -109,7 +115,7 @@
               :label="category"
               filter
               :clear-aria-label="$t('common.delete')"
-              :disabled="loading.setSettings"
+              :disabled="saveBlocked"
               @remove="removeCategory(category)"
             />
           </div>
@@ -119,9 +125,9 @@
               :label="$t('apps.new_category')"
               maxlength="50"
               :invalid-message="error.newCategory"
-              :disabled="loading.setSettings"
+              :disabled="saveBlocked"
             />
-            <NsButton kind="secondary" :icon="Add20" :disabled="!newCategory || loading.setSettings">{{
+            <NsButton kind="secondary" :icon="Add20" :disabled="!newCategory || saveBlocked">{{
               $t("apps.add_category")
             }}</NsButton>
           </cv-form>
@@ -131,7 +137,7 @@
     <NsModal
       size="default"
       :visible="!!editing"
-      :primary-button-disabled="loading.setSettings || loading.listGroups"
+      :primary-button-disabled="saveBlocked"
       @modal-hidden="editing = null"
       @primary-click="saveApp"
     >
@@ -152,20 +158,27 @@
               category
             }}</cv-select-option>
           </cv-select>
+          <!-- No v-model: changeGroups refuses a change while the field is locked -->
           <NsMultiSelect
             v-if="authMode === 'ldap'"
-            v-model="editing.groups"
-            :options="groupOptions"
+            :value="editing.groups"
+            :options="groupChoices"
             :title="$t('apps.groups')"
             :label="$t('apps.groups_placeholder')"
             :helper-text="$t('apps.groups_helper')"
-            :disabled="loading.listGroups"
+            :disabled="groups === null"
             :invalid-message="error.listGroups"
+            :selected-label="$t('common.selected')"
+            :unselect-aria-label="$t('common.unselect')"
+            :clear-selection-aria-label="$t('common.clear_selection')"
+            :clear-filter-label="$t('common.clear_filter')"
             selectionFeedback="top-after-reopen"
             filterable
             auto-filter
             auto-highlight
+            marginBottomOnOpen
             class="mg-bottom"
+            @change="changeGroups"
           />
           <NsToggle
             value="hidden"
@@ -176,6 +189,13 @@
             <template slot="text-right">{{ $t("common.yes") }}</template>
           </NsToggle>
         </cv-form>
+        <NsInlineNotification
+          v-if="error.getSettings"
+          kind="error"
+          :title="$t('action.get-settings')"
+          :description="notReadMessage"
+          :showCloseButton="false"
+        />
         <NsInlineNotification
           v-if="error.setSettings"
           kind="error"
@@ -191,7 +211,7 @@
       kind="danger"
       :visible="!!deletingCategory"
       :is-loading="loading.setSettings"
-      :primary-button-disabled="deleteBlocked"
+      :primary-button-disabled="saveBlocked"
       @modal-hidden="deletingCategory = ''"
       @primary-click="confirmRemoveCategory"
     >
@@ -228,7 +248,7 @@
           v-if="error.getSettings"
           kind="error"
           :title="$t('action.get-settings')"
-          :description="error.getSettings"
+          :description="notReadMessage"
           :showCloseButton="false"
         />
         <NsInlineNotification
@@ -259,6 +279,8 @@ import View20 from "@carbon/icons-vue/es/view/20";
 import ViewOff20 from "@carbon/icons-vue/es/view--off/20";
 import LauncherSettings from "@/mixins/LauncherSettings";
 import { categoryUsage, withoutCategory } from "@/categoryRules";
+import { groupOptions } from "@/supportRules";
+import { withOverride } from "@/appRules";
 
 export default {
   name: "Apps",
@@ -279,7 +301,8 @@ export default {
       newCategory: "",
       deletingCategory: "",
       authMode: "public",
-      groups: [],
+      // Group names of the user domain, null until they are read
+      groups: null,
     };
   },
   computed: {
@@ -307,21 +330,21 @@ export default {
         this.deletingCategory
       );
     },
-    // A save replaces the whole file: never send settings that were not read
-    deleteBlocked() {
-      return (
-        this.loading.getSettings ||
-        this.loading.setSettings ||
-        !!this.error.getSettings
-      );
+    notReadMessage() {
+      const reason = this.error.getSettings;
+      return reason ? this.$t("error.settings_not_read", { reason }) : "";
     },
-    groupOptions() {
-      return this.groups.map((g) => ({ name: g.group, label: g.group, value: g.group, description: g.description }));
+    groupChoices() {
+      const stored = this.editing ? this.editing.storedGroups : [];
+      return groupOptions(this.groups, stored).map((group) => ({
+        name: group,
+        label: group,
+        value: group,
+      }));
     },
   },
   created() {
     this.$set(this.loading, "refresh", false);
-    this.$set(this.loading, "listGroups", false);
     this.$set(this.error, "refresh", "");
     this.$set(this.error, "listGroups", "");
     this.$set(this.error, "newCategory", "");
@@ -361,18 +384,14 @@ export default {
       });
     },
     async listGroups() {
-      this.loading.listGroups = true;
-      this.error.listGroups = "";
       const showError = (message) => {
         this.error.listGroups = message;
-        this.loading.listGroups = false;
       };
       await this.runModuleTask({
         action: "list-groups",
         data: {},
         completed: (output) => {
-          this.groups = output.groups;
-          this.loading.listGroups = false;
+          this.groups = output.groups.map((g) => g.group);
         },
         aborted: () => showError(this.$t("apps.cannot_list_groups")),
         failed: showError,
@@ -397,7 +416,9 @@ export default {
         failed: showError,
       });
     },
+    // Each method checks the lock: Enter submits a form even when its button is disabled
     editApp(row) {
+      if (this.saveBlocked) return;
       this.error.setSettings = "";
       this.editing = {
         id: row.id,
@@ -406,64 +427,62 @@ export default {
         name: (this.settings.apps[row.id] || {}).name || "",
         category: row.category,
         groups: [...row.groups],
+        // As at opening: a group removed by mistake stays in the options
+        storedGroups: [...row.groups],
         hidden: row.hidden,
       };
     },
-    storeOverride(id, override) {
-      const clean = {};
-      const app = this.discovered.find((a) => a.id === id) || {};
-      // Saving false matters too: it shows a route that starts hidden
-      if (!!override.hidden !== !!app.default_hidden) {
-        clean.hidden = !!override.hidden;
-      }
-      if (override.name) clean.name = override.name;
-      if (override.category) clean.category = override.category;
-      if (override.groups && override.groups.length) clean.groups = override.groups;
-      const apps = { ...this.settings.apps };
-      if (Object.keys(clean).length) apps[id] = clean;
-      else delete apps[id];
-      this.settings.apps = apps;
+    changeGroups(groups) {
+      // NsMultiSelect still answers the keyboard when disabled: a new copy shows the groups again
+      this.editing.groups = this.groups === null ? [...this.editing.groups] : groups;
     },
     async saveApp() {
+      if (this.saveBlocked || !this.editing) return;
       const { id, name, category, groups, hidden } = this.editing;
-      this.storeOverride(id, { name, category, groups, hidden });
-      if (await this.saveSettings()) {
-        this.editing = null;
-      }
+      const override = { name, category, hidden };
+      // With no group list the key is left out, so the stored groups stay
+      if (this.groups !== null) override.groups = groups;
+      const apps = withOverride(
+        this.settings.apps,
+        this.discovered,
+        id,
+        override
+      );
+      if (await this.saveSettings({ apps })) this.editing = null;
     },
     toggleHidden(row) {
+      if (this.saveBlocked) return;
       const current = this.settings.apps[row.id] || {};
-      this.storeOverride(row.id, { ...current, hidden: !row.hidden });
-      this.saveSettings();
+      const override = { ...current, hidden: !row.hidden };
+      this.saveSettings({
+        apps: withOverride(
+          this.settings.apps,
+          this.discovered,
+          row.id,
+          override
+        ),
+      });
     },
-    addCategory() {
-      // Enter in the field submits even when the button is disabled
-      if (!this.newCategory) {
-        return;
-      }
+    async addCategory() {
+      if (this.saveBlocked || !this.newCategory) return;
       this.error.newCategory = "";
       if (this.settings.categories.includes(this.newCategory)) {
         this.error.newCategory = this.$t("apps.category_exists");
         return;
       }
-      this.settings.categories = [...this.settings.categories, this.newCategory];
-      this.newCategory = "";
-      this.saveSettings();
+      const categories = [...this.settings.categories, this.newCategory];
+      if (await this.saveSettings({ categories })) this.newCategory = "";
     },
     removeCategory(category) {
       // cv-tag emits on Enter even when disabled
-      if (this.loading.setSettings) return;
+      if (this.saveBlocked) return;
       this.error.setSettings = "";
       this.deletingCategory = category;
     },
     async confirmRemoveCategory() {
-      if (this.deleteBlocked || !this.deletingCategory) return;
+      if (this.saveBlocked || !this.deletingCategory) return;
       const parts = withoutCategory(this.settings, this.deletingCategory);
-      if (await this.saveSettings(parts)) {
-        // The next save must not send the category back before the reread ends
-        Object.assign(this.settings, parts);
-        this.deletingCategory = "";
-      }
+      if (await this.saveSettings(parts)) this.deletingCategory = "";
     },
   },
 };

@@ -75,7 +75,8 @@
         "validation_error": "Erro de validação",
         "cannot_retrieve_installed_modules": "Não foi possível listar os módulos instalados",
         "cannot_retrieve_module_info": "Não foi possível obter as informações do módulo",
-        "cannot_retrieve_configuration": "Não foi possível obter a configuração"
+        "cannot_retrieve_configuration": "Não foi possível obter a configuração",
+        "settings_not_read": "{reason}. Nada pode ser salvo até que as configurações sejam lidas. Recarregue a página para tentar novamente."
     },
     "about": {
         "title": "Sobre",
@@ -151,7 +152,8 @@
         "go_to_tls_certificates": "Ir para Certificados TLS",
         "lets_encrypt_disabled_title": "O Traefik será reiniciado",
         "lets_encrypt_disabled_description": "O aplicativo ficará temporariamente indisponível e os clientes HTTP conectados ao nó {node} terão uma breve desconexão.",
-        "cannot_obtain_certificate": "Não foi possível obter o certificado Let's Encrypt"
+        "cannot_obtain_certificate": "Não foi possível obter o certificado Let's Encrypt",
+        "configuration_not_read": "Não foi possível ler a configuração armazenada, por isso nada foi salvo. Tente novamente."
     },
     "pagination": {
         "items_per_page": "Itens por página:",

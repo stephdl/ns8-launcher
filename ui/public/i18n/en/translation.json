@@ -113,7 +113,8 @@
     "go_to_tls_certificates": "Go to TLS certificates",
     "lets_encrypt_disabled_title": "Traefik will be restarted",
     "lets_encrypt_disabled_description": "The application will be temporarily unavailable, and HTTP clients connected to node {node} will experience a brief disconnection.",
-    "cannot_obtain_certificate": "Cannot obtain Let's Encrypt certificate"
+    "cannot_obtain_certificate": "Cannot obtain Let's Encrypt certificate",
+    "configuration_not_read": "The stored configuration could not be read, so nothing was saved. Try again."
   },
   "about": {
     "title": "About",
@@ -151,7 +152,8 @@
     "404": "Resource not found",
     "cannot_retrieve_module_info": "Cannot retrieve module info",
     "cannot_retrieve_installed_modules": "Cannot retrieve installed modules",
-    "cannot_retrieve_configuration": "Cannot retrieve configuration"
+    "cannot_retrieve_configuration": "Cannot retrieve configuration",
+    "settings_not_read": "{reason}. Nothing can be saved until the settings are read. Reload the page to try again."
   },
   "pagination": {
     "items_per_page": "Items per page:",

@@ -11,3 +11,5 @@ Type=oneshot
 WorkingDirectory=%S/state
 ExecStart=/usr/local/bin/runagent refresh-apps
 SyslogIdentifier=%N
+# hosts-changed restarts a running refresh on purpose: that is not a failure
+SuccessExitStatus=SIGTERM

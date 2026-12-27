@@ -12,4 +12,5 @@ systemctl --user enable launcher.service
 systemctl --user restart launcher.service
 systemctl --user enable --now launcher-refresh.timer
 # Logo downloads can be slow without Internet: do not hold the configuration
-systemctl --user --no-block restart launcher-refresh.service
+# start, not restart: the timer may have just started the first run, do not kill it
+systemctl --user --no-block start launcher-refresh.service

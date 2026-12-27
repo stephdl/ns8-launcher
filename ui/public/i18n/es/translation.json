@@ -10,7 +10,8 @@
         "404": "Recurso no encontrado",
         "network_error": "Fallo de red",
         "validation_error": "Fallo en la validación",
-        "cannot_retrieve_configuration": "No se puede obtener la configuración"
+        "cannot_retrieve_configuration": "No se puede obtener la configuración",
+        "settings_not_read": "{reason}. No se puede guardar nada hasta que se lean los ajustes. Recargue la página para volver a intentarlo."
     },
     "settings": {
         "configure_instance": "Configurar {instance}",
@@ -61,7 +62,8 @@
         "go_to_tls_certificates": "Ir a Certificados TLS",
         "lets_encrypt_disabled_title": "Traefik se reiniciará",
         "lets_encrypt_disabled_description": "La aplicación no estará disponible temporalmente y los clientes HTTP conectados al nodo {node} sufrirán una breve desconexión.",
-        "cannot_obtain_certificate": "No se puede obtener el certificado Let's Encrypt"
+        "cannot_obtain_certificate": "No se puede obtener el certificado Let's Encrypt",
+        "configuration_not_read": "No se ha podido leer la configuración guardada, por lo que no se ha guardado nada. Inténtelo de nuevo."
     },
     "common": {
         "required": "Obligatorio",

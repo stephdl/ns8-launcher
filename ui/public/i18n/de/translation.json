@@ -10,7 +10,8 @@
         "404": "Ressource nicht gefunden",
         "network_error": "Netzwerkfehler",
         "validation_error": "Fehlerhafte Prüfung",
-        "cannot_retrieve_configuration": "Konfiguration kann nicht abgerufen werden"
+        "cannot_retrieve_configuration": "Konfiguration kann nicht abgerufen werden",
+        "settings_not_read": "{reason}. Solange die Einstellungen nicht gelesen sind, kann nichts gespeichert werden. Laden Sie die Seite neu, um es erneut zu versuchen."
     },
     "settings": {
         "configure_instance": "{instance} konfigurieren",
@@ -61,7 +62,8 @@
         "go_to_tls_certificates": "Zu den TLS-Zertifikaten",
         "lets_encrypt_disabled_title": "Traefik wird neu gestartet",
         "lets_encrypt_disabled_description": "Die Anwendung ist vorübergehend nicht verfügbar, und HTTP-Clients, die mit dem Knoten {node} verbunden sind, werden kurz getrennt.",
-        "cannot_obtain_certificate": "Let's-Encrypt-Zertifikat kann nicht bezogen werden"
+        "cannot_obtain_certificate": "Let's-Encrypt-Zertifikat kann nicht bezogen werden",
+        "configuration_not_read": "Die gespeicherte Konfiguration konnte nicht gelesen werden, daher wurde nichts gespeichert. Versuchen Sie es erneut."
     },
     "common": {
         "required": "erforderlich",
