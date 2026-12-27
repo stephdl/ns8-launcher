@@ -11,7 +11,11 @@
     "no": "Non",
     "clear_search": "Effacer la recherche",
     "no_search_results": "Aucun résultat",
-    "no_search_results_description": "Essayez une autre recherche"
+    "no_search_results_description": "Essayez une autre recherche",
+    "selected": "sélectionné(s)",
+    "unselect": "Désélectionner",
+    "clear_selection": "Effacer la sélection",
+    "clear_filter": "Effacer le filtre"
   },
   "pagination": {
     "items_per_page": "Éléments par page :",
@@ -220,7 +224,8 @@
     "link_url": "URL",
     "no_links": "Aucun lien externe",
     "delete_link": "Supprimer le lien",
-    "delete_link_confirm": "Supprimer le lien « {name} » ?"
+    "delete_link_confirm": "Supprimer le lien « {name} » ?",
+    "groups_helper": "Laisser vide pour montrer le lien à tous les utilisateurs connectés"
   },
   "access": {
     "title": "Vérification d'accès",

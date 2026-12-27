@@ -6,7 +6,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  groupOptions,
   linkIndex,
+  linkToStore,
   mergeContacts,
   withLink,
   withoutLink,
@@ -94,4 +96,53 @@ test("an emptied field stays empty", () => {
 test("after a contacts save the form shows the stored values", () => {
   const saved = { ...STORED, phone: "999" };
   assert.deepEqual(mergeContacts(saved, STORED, saved), saved);
+});
+
+const FORM = { name: "A", url: "https://a.test", category: "" };
+
+test("a stored group that is not listed is an option, before the listed ones", () => {
+  assert.deepEqual(groupOptions(["sales", "staff"], ["ghost"]), ["ghost", "sales", "staff"]);
+});
+
+test("a stored group that is listed appears once", () => {
+  assert.deepEqual(groupOptions(["sales", "staff"], ["staff"]), ["sales", "staff"]);
+});
+
+test("groups differ by their case", () => {
+  assert.deepEqual(groupOptions(["staff"], ["Staff"]), ["Staff", "staff"]);
+});
+
+test("with no list, the options are the stored groups", () => {
+  assert.deepEqual(groupOptions(null, ["staff", "ghost"]), ["staff", "ghost"]);
+});
+
+test("with no list, the link keeps its groups", () => {
+  const link = linkToStore({ ...FORM, groups: [] }, false);
+  assert.deepEqual(withLink([A], 0, link), [A]);
+});
+
+test("an emptied field stores no group", () => {
+  const link = linkToStore({ ...FORM, groups: [] }, true);
+  assert.deepEqual(withLink([A], 0, link)[0].groups, []);
+});
+
+test("an edit that changes nothing gives the same link, in the same key order", () => {
+  const link = linkToStore({ ...FORM, groups: [...A.groups] }, true);
+  assert.equal(JSON.stringify(withLink([A], 0, link)), JSON.stringify([A]));
+});
+
+test("a link with no groups key gets an empty list", () => {
+  const link = linkToStore({ ...B, groups: [] }, true);
+  assert.equal(JSON.stringify(withLink([B], 0, link)), JSON.stringify([{ ...B, groups: [] }]));
+});
+
+test("the form and the stored list are not changed", () => {
+  const form = { ...FORM, groups: ["sales"] };
+  const stored = [structuredClone(A)];
+  const listed = ["sales"];
+  groupOptions(listed, form.groups);
+  withLink(stored, 0, linkToStore(form, true));
+  assert.deepEqual(form, { ...FORM, groups: ["sales"] });
+  assert.deepEqual(stored, [A]);
+  assert.deepEqual(listed, ["sales"]);
 });

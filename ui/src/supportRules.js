@@ -15,6 +15,19 @@ export function withoutLink(links, index) {
   return links.filter((link, i) => i !== index);
 }
 
+// Stored groups the domain does not list go first: the field shows only 100 options
+export function groupOptions(listed, stored) {
+  const known = listed || [];
+  const unlisted = stored.filter((group) => !known.includes(group));
+  return [...new Set([...unlisted, ...known])];
+}
+
+// With no group list the key is left out, so withLink keeps the stored groups
+export function linkToStore({ name, url, category, groups }, groupsRead) {
+  const link = { name, url, category };
+  return groupsRead ? { ...link, groups } : link;
+}
+
 // A read can move or change a link: find the one with the same content, or -1
 export function linkIndex(links, index, link) {
   const wanted = JSON.stringify(link);

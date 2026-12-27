@@ -83,8 +83,13 @@
           </div>
           <NsDataTable
             :allRows="linkRows"
-            :columns="[$t('support.link_name'), $t('support.link_url'), $t('apps.column_category')]"
-            :rawColumns="['name', 'url', 'category']"
+            :columns="[
+              $t('support.link_name'),
+              $t('support.link_url'),
+              $t('apps.column_category'),
+              $t('apps.column_groups'),
+            ]"
+            :rawColumns="['name', 'url', 'category', 'groups']"
             :sortable="true"
             :overflow-menu="true"
             :pageSizes="[10, 25, 50]"
@@ -111,6 +116,7 @@
                   <cv-link :href="row.url" target="_blank" rel="noopener">{{ row.url }}</cv-link>
                 </cv-data-table-cell>
                 <cv-data-table-cell>{{ row.category || "-" }}</cv-data-table-cell>
+                <cv-data-table-cell>{{ row.groups }}</cv-data-table-cell>
                 <cv-data-table-cell class="table-overflow-menu-cell">
                   <cv-overflow-menu flip-menu class="table-overflow-menu">
                     <cv-overflow-menu-item :disabled="saveBlocked" @click="editLink(row.index)">
@@ -160,6 +166,28 @@
               category
             }}</cv-select-option>
           </cv-select>
+          <!-- No v-model: changeGroups refuses a change while the field is locked -->
+          <NsMultiSelect
+            v-if="authMode === 'ldap'"
+            :value="editing.groups"
+            :options="groupChoices"
+            :title="$t('apps.groups')"
+            :label="$t('apps.groups_placeholder')"
+            :helper-text="$t('support.groups_helper')"
+            :disabled="groups === null"
+            :invalid-message="error.listGroups"
+            :selected-label="$t('common.selected')"
+            :unselect-aria-label="$t('common.unselect')"
+            :clear-selection-aria-label="$t('common.clear_selection')"
+            :clear-filter-label="$t('common.clear_filter')"
+            selectionFeedback="top-after-reopen"
+            filterable
+            auto-filter
+            auto-highlight
+            marginBottomOnOpen
+            class="mg-bottom"
+            @change="changeGroups"
+          />
         </cv-form>
         <NsInlineNotification
           v-if="error.getSettings"
@@ -229,7 +257,9 @@ import {
 } from "@nethserver/ns8-ui-lib";
 import LauncherSettings from "@/mixins/LauncherSettings";
 import {
+  groupOptions,
   linkIndex,
+  linkToStore,
   mergeContacts,
   withLink,
   withoutLink,
@@ -251,6 +281,9 @@ export default {
       editing: null,
       // The link to delete: where it was, and what it was
       deleting: null,
+      authMode: "public",
+      // Group names of the user domain, null until they are read
+      groups: null,
       // The form has its own copy: "settings" only holds what the server has
       contacts: { url: "", email: "", phone: "" },
     };
@@ -258,7 +291,20 @@ export default {
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
     linkRows() {
-      return this.settings.links.map((link, index) => ({ ...link, index }));
+      // The column sorts on the text the admin sees
+      return this.settings.links.map((link, index) => ({
+        ...link,
+        groups: (link.groups || []).join(", ") || this.$t("apps.everyone"),
+        index,
+      }));
+    },
+    groupChoices() {
+      const stored = this.editing ? this.editing.storedGroups : [];
+      return groupOptions(this.groups, stored).map((group) => ({
+        name: group,
+        label: group,
+        value: group,
+      }));
     },
     // A save replaces the whole file: never send settings that were not read
     saveBlocked() {
@@ -266,10 +312,11 @@ export default {
     },
   },
   created() {
-    for (const key of ["supportUrl", "linkName", "linkUrl"]) {
+    for (const key of ["supportUrl", "linkName", "linkUrl", "listGroups"]) {
       this.$set(this.error, key, "");
     }
     this.getSettings();
+    this.getAuthMode();
   },
   beforeRouteEnter(to, from, next) {
     next((vm) => {
@@ -296,6 +343,34 @@ export default {
     },
   },
   methods: {
+    async getAuthMode() {
+      await this.runModuleTask({
+        action: "get-configuration",
+        data: {},
+        completed: (output) => {
+          this.authMode = output.auth_mode;
+          if (this.authMode === "ldap") {
+            this.listGroups();
+          }
+        },
+        aborted: () => {},
+        failed: () => {},
+      });
+    },
+    async listGroups() {
+      const showError = (message) => {
+        this.error.listGroups = message;
+      };
+      await this.runModuleTask({
+        action: "list-groups",
+        data: {},
+        completed: (output) => {
+          this.groups = output.groups.map((g) => g.group);
+        },
+        aborted: () => showError(this.$t("apps.cannot_list_groups")),
+        failed: showError,
+      });
+    },
     // Each method checks the lock: Enter submits a form even when its button is disabled
     saveContacts() {
       if (this.saveBlocked || this.error.supportUrl) return false;
@@ -307,7 +382,20 @@ export default {
       this.error.linkUrl = "";
       this.error.setSettings = "";
       const link = index >= 0 ? this.settings.links[index] : { name: "", url: "", category: "" };
-      this.editing = { index, name: link.name, url: link.url, category: link.category || "" };
+      const groups = link.groups || [];
+      this.editing = {
+        index,
+        name: link.name,
+        url: link.url,
+        category: link.category || "",
+        groups: [...groups],
+        // As at opening: a group removed by mistake stays in the options
+        storedGroups: [...groups],
+      };
+    },
+    changeGroups(groups) {
+      // NsMultiSelect still answers the keyboard when disabled: a new copy shows the groups again
+      this.editing.groups = this.groups === null ? [...this.editing.groups] : groups;
     },
     closeLink() {
       // A running save has not failed yet: keep its error for the page
@@ -316,11 +404,12 @@ export default {
     },
     async saveLink() {
       if (this.saveBlocked) return;
-      const { index, name, url, category } = this.editing;
+      const { index, name, url } = this.editing;
       this.error.linkName = name ? "" : this.$t("common.required");
       this.error.linkUrl = URL_PATTERN.test(url) ? "" : this.$t("support.invalid_url");
       if (this.error.linkName || this.error.linkUrl) return;
-      const links = withLink(this.settings.links, index, { name, url, category });
+      const link = linkToStore(this.editing, this.groups !== null);
+      const links = withLink(this.settings.links, index, link);
       if (await this.saveSettings({ links })) this.editing = null;
     },
     deleteLink(index) {
