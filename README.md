@@ -8,8 +8,9 @@ The page works in two modes:
 
 - `public`: no login, every application is visible.
 - `ldap`: users of a user domain log in first. Each application can be
-  restricted to some LDAP groups; an application with no group is visible to
-  every logged in user. Anonymous visitors see only the login form.
+  restricted to some LDAP groups, and so can each external link. An
+  application or a link with no group is visible to every logged in user.
+  Anonymous visitors see only the login form.
 
 A login lasts 8 hours, or until the browser closes. With "Keep me logged in"
 it lasts 7 days and each visit extends it; the account and its groups are then
@@ -51,7 +52,9 @@ and whether the page answers. It does not contact the user domain.
 The page content is set with `set-settings` and read with `get-settings`:
 welcome sentence, logo (base64 PNG or JPEG, 512 KB at most), support contacts,
 categories, external links, and per-application overrides (hidden, name,
-category, groups). The NS8 admin UI of the module covers all of it.
+category, groups). External links can be restricted to groups too: a link with
+no group is visible to every logged in user. The NS8 admin UI of the module
+covers all of it.
 
 ## How the application list is built
 
