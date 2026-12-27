@@ -11,7 +11,11 @@
         "no": "No",
         "clear_search": "Cancella ricerca",
         "no_search_results": "Nessun risultato",
-        "no_search_results_description": "Prova una ricerca diversa"
+        "no_search_results_description": "Prova una ricerca diversa",
+        "selected": "selezionato/i",
+        "unselect": "Deseleziona",
+        "clear_selection": "Cancella selezione",
+        "clear_filter": "Cancella filtro"
     },
     "status": {
         "node": "Nodo",
@@ -220,7 +224,8 @@
         "link_url": "URL",
         "no_links": "Nessun link esterno",
         "delete_link": "Elimina link",
-        "delete_link_confirm": "Eliminare il link \"{name}\"?"
+        "delete_link_confirm": "Eliminare il link \"{name}\"?",
+        "groups_helper": "Lascia vuoto per mostrare il link a ogni utente connesso"
     },
     "access": {
         "title": "Verifica accesso",

@@ -11,7 +11,11 @@
     "no": "No",
     "clear_search": "Clear search",
     "no_search_results": "No results",
-    "no_search_results_description": "Try a different search"
+    "no_search_results_description": "Try a different search",
+    "selected": "selected",
+    "unselect": "Unselect",
+    "clear_selection": "Clear selection",
+    "clear_filter": "Clear filter"
   },
   "status": {
     "title": "Status",
@@ -220,7 +224,8 @@
     "link_url": "URL",
     "no_links": "No external links",
     "delete_link": "Delete link",
-    "delete_link_confirm": "Delete the link \"{name}\"?"
+    "delete_link_confirm": "Delete the link \"{name}\"?",
+    "groups_helper": "Leave empty to show the link to every logged in user"
   },
   "access": {
     "title": "Access check",

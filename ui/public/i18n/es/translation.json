@@ -75,7 +75,11 @@
         "no": "No",
         "clear_search": "Borrar búsqueda",
         "no_search_results": "Sin resultados",
-        "no_search_results_description": "Pruebe con otra búsqueda"
+        "no_search_results_description": "Pruebe con otra búsqueda",
+        "selected": "seleccionado(s)",
+        "unselect": "Deseleccionar",
+        "clear_selection": "Borrar la selección",
+        "clear_filter": "Borrar el filtro"
     },
     "status": {
         "created": "Creado",
@@ -220,7 +224,8 @@
         "link_url": "URL",
         "no_links": "No hay enlaces externos",
         "delete_link": "Eliminar enlace",
-        "delete_link_confirm": "¿Eliminar el enlace \"{name}\"?"
+        "delete_link_confirm": "¿Eliminar el enlace \"{name}\"?",
+        "groups_helper": "Déjelo vacío para mostrar el enlace a todos los usuarios conectados"
     },
     "access": {
         "title": "Comprobar acceso",

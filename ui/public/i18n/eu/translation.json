@@ -75,7 +75,11 @@
         "no": "Ez",
         "clear_search": "Garbitu bilaketa",
         "no_search_results": "Emaitzarik ez",
-        "no_search_results_description": "Saiatu beste bilaketa batekin"
+        "no_search_results_description": "Saiatu beste bilaketa batekin",
+        "selected": "hautatuta",
+        "unselect": "Desautatu",
+        "clear_selection": "Garbitu hautapena",
+        "clear_filter": "Garbitu iragazkia"
     },
     "status": {
         "created": "Sortuta",
@@ -220,7 +224,8 @@
         "link_url": "URLa",
         "no_links": "Kanpoko estekarik ez",
         "delete_link": "Ezabatu esteka",
-        "delete_link_confirm": "\"{name}\" esteka ezabatu?"
+        "delete_link_confirm": "\"{name}\" esteka ezabatu?",
+        "groups_helper": "Utzi hutsik esteka saioa hasita duen erabiltzaile orori erakusteko"
     },
     "access": {
         "title": "Sarbide-egiaztapena",

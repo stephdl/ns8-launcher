@@ -11,7 +11,11 @@
         "no": "Não",
         "clear_search": "Limpar pesquisa",
         "no_search_results": "Nenhum resultado",
-        "no_search_results_description": "Tente outra pesquisa"
+        "no_search_results_description": "Tente outra pesquisa",
+        "selected": "selecionado(s)",
+        "unselect": "Desmarcar",
+        "clear_selection": "Limpar seleção",
+        "clear_filter": "Limpar filtro"
     },
     "status": {
         "services": "Serviço | Serviços",
@@ -220,7 +224,8 @@
         "link_url": "URL",
         "no_links": "Nenhum link externo",
         "delete_link": "Excluir link",
-        "delete_link_confirm": "Excluir o link \"{name}\"?"
+        "delete_link_confirm": "Excluir o link \"{name}\"?",
+        "groups_helper": "Deixe vazio para mostrar o link a todos os usuários logados"
     },
     "access": {
         "title": "Verificação de acesso",
