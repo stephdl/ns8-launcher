@@ -10,7 +10,8 @@
         "404": "Baliabidea ez da aurkitu",
         "network_error": "Sare-errorea",
         "validation_error": "Balioztatze-errorea",
-        "cannot_retrieve_configuration": "Ezin da konfigurazioa eskuratu"
+        "cannot_retrieve_configuration": "Ezin da konfigurazioa eskuratu",
+        "settings_not_read": "{reason}. Ezin da ezer gorde ezarpenak irakurri arte. Kargatu berriro orria berriro saiatzeko."
     },
     "settings": {
         "configure_instance": "{instance} konfiguratu",

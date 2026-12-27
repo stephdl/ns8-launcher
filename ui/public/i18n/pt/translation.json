@@ -10,7 +10,8 @@
         "404": "Recurso não encontrado",
         "network_error": "Erro de rede",
         "validation_error": "Erros de validação",
-        "cannot_retrieve_configuration": "Não é possível obter a configuração"
+        "cannot_retrieve_configuration": "Não é possível obter a configuração",
+        "settings_not_read": "{reason}. Não é possível guardar nada enquanto as definições não forem lidas. Recarregue a página para tentar novamente."
     },
     "settings": {
         "configure_instance": "Configurar {instance}",

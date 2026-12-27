@@ -306,10 +306,6 @@ export default {
         value: group,
       }));
     },
-    // A save replaces the whole file: never send settings that were not read
-    saveBlocked() {
-      return this.loading.getSettings || this.loading.setSettings || !!this.error.getSettings;
-    },
   },
   created() {
     for (const key of ["supportUrl", "linkName", "linkUrl", "listGroups"]) {

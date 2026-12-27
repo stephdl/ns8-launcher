@@ -10,7 +10,8 @@
         "404": "Ressource nicht gefunden",
         "network_error": "Netzwerkfehler",
         "validation_error": "Fehlerhafte Prüfung",
-        "cannot_retrieve_configuration": "Konfiguration kann nicht abgerufen werden"
+        "cannot_retrieve_configuration": "Konfiguration kann nicht abgerufen werden",
+        "settings_not_read": "{reason}. Solange die Einstellungen nicht gelesen sind, kann nichts gespeichert werden. Laden Sie die Seite neu, um es erneut zu versuchen."
     },
     "settings": {
         "configure_instance": "{instance} konfigurieren",

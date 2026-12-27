@@ -126,7 +126,8 @@
         "generic_error": "Qualcosa è andato storto",
         "401": "Autenticazione non valida",
         "403": "Operazione non autorizzata",
-        "cannot_retrieve_configuration": "Impossibile recuperare la configurazione"
+        "cannot_retrieve_configuration": "Impossibile recuperare la configurazione",
+        "settings_not_read": "{reason}. Non è possibile salvare nulla finché le impostazioni non vengono lette. Ricarica la pagina per riprovare."
     },
     "action": {
         "configure-module": "Configura modulo",

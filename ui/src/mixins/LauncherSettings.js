@@ -24,11 +24,24 @@ export default {
       error: { getSettings: "", setSettings: "" },
     };
   },
+  computed: {
+    // A save replaces the whole file: never send settings that were not read
+    saveBlocked() {
+      return (
+        this.loading.getSettings ||
+        this.loading.setSettings ||
+        !!this.error.getSettings
+      );
+    },
+  },
   methods: {
     async getSettings() {
       this.loading.getSettings = true;
       this.error.getSettings = "";
+      // An older read may answer last: it must not unlock or overwrite the page
+      const read = (this.lastRead = (this.lastRead || 0) + 1);
       const showError = (message) => {
+        if (read !== this.lastRead) return;
         this.error.getSettings = message;
         this.loading.getSettings = false;
       };
@@ -36,6 +49,7 @@ export default {
         action: "get-settings",
         data: {},
         completed: (output) => {
+          if (read !== this.lastRead) return;
           this.settings = {
             welcome: output.welcome || "",
             support: { url: "", email: "", phone: "", ...output.support },
@@ -55,8 +69,8 @@ export default {
     },
     // Resolves once the task ends, true when the settings were saved
     async saveSettings(extra = {}) {
-      // Enter in a field submits the form even while a save is running
-      if (this.loading.setSettings) {
+      // Enter in a field submits the form even when its button is disabled
+      if (this.saveBlocked) {
         return false;
       }
       this.loading.setSettings = true;
