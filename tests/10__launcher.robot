@@ -23,6 +23,15 @@ Check if launcher can be configured in public mode
     Should Be Equal    ${config}[host]    ${TEST_HOST}
     Should Be Equal    ${config}[auth_mode]    public
 
+Check if the first refresh does not fail
+    Wait Until Keyword Succeeds    20 times    3 seconds
+    ...    List is refreshed after    0
+    ${journal} =    Execute Command
+    ...    journalctl --since -10min --no-pager _UID=$(id -u ${module_id}) USER_UNIT=launcher-refresh.service
+    # The description proves the journal of the unit was really read
+    Should Contain    ${journal}    Refresh the launcher application list
+    Should Not Contain    ${journal}    Failed with result
+
 Check if HTTP redirects to HTTPS
     ${status} =    Execute Command
     ...    curl -s -o /dev/null -w '\%{http_code}' -H 'Host: ${TEST_HOST}' http://127.0.0.1/
@@ -63,6 +72,13 @@ Check if health reports a working launcher
     Dictionary Should Contain Key    ${health}    apps
     Dictionary Should Contain Key    ${health}    links
 
+Check if a later configuration refreshes the list
+    ${before} =    Run task    module/${module_id}/get-settings    {}
+    Run task    module/${module_id}/configure-module
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"auth_mode":"public","ldap_domain":""}
+    Wait Until Keyword Succeeds    20 times    3 seconds
+    ...    List is refreshed after    ${before}[updated]
+
 Check if requests are logged with their status
     ${output} =    Execute Command    journalctl --since -10min -t launcher --no-pager | grep -c '"GET /not-a-page" 404'
     Should Be True    ${output} >= 1
@@ -72,6 +88,11 @@ Launcher answers
     [Arguments]    ${path}    ${expected}
     ${status} =    Curl launcher    ${path}
     Should Be Equal    ${status}    ${expected}
+
+List is refreshed after
+    [Arguments]    ${time}
+    ${settings} =    Run task    module/${module_id}/get-settings    {}
+    Should Be True    ${settings}[updated] > ${time}
 
 App is listed
     [Arguments]    ${host}
