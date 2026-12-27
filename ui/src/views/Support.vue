@@ -184,6 +184,7 @@
             filterable
             auto-filter
             auto-highlight
+            marginBottomOnOpen
             class="mg-bottom"
             @change="changeGroups"
           />
