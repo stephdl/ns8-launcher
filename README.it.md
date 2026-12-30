@@ -129,6 +129,6 @@ eseguiti sull'immagine Node.js di `build-images.sh`.
 
 ## Traduzioni
 
-L'interfaccia è tradotta in inglese, francese, italiano, tedesco, spagnolo, portoghese,
-portoghese brasiliano e basco, in `ui/public/i18n/<lang>/translation.json`. Questo README è
-tradotto in francese, spagnolo, italiano e tedesco, in `README.<lang>.md`.
+L'interfaccia è tradotta in inglese, francese, italiano, tedesco, spagnolo, portoghese e basco,
+in `ui/public/i18n/<lang>/translation.json`. Questo README è tradotto in francese, spagnolo,
+italiano e tedesco, in `README.<lang>.md`.

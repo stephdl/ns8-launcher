@@ -131,6 +131,6 @@ Der Webserver wird auf dem Python-Image seines Containerfiles getestet. Die Modu
 ## Übersetzungen
 
 Die Oberfläche ist ins Englische, Französische, Italienische, Deutsche, Spanische,
-Portugiesische, brasilianische Portugiesisch und Baskische übersetzt, in
-`ui/public/i18n/<lang>/translation.json`. Diese README ist ins Französische, Spanische,
-Italienische und Deutsche übersetzt, in `README.<lang>.md`.
+Portugiesische und Baskische übersetzt, in `ui/public/i18n/<lang>/translation.json`. Diese
+README ist ins Französische, Spanische, Italienische und Deutsche übersetzt, in
+`README.<lang>.md`.

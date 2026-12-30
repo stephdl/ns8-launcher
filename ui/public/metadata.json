@@ -7,7 +7,6 @@
     "de": "Eine Startseite, die alle im Cluster veröffentlichten Anwendungen auflistet, öffentlich oder hinter einer LDAP-Anmeldung",
     "es": "Una página de inicio que muestra todas las aplicaciones publicadas en el clúster, pública o detrás de un inicio de sesión LDAP",
     "pt": "Uma página inicial que lista todas as aplicações publicadas no cluster, pública ou protegida por um início de sessão LDAP",
-    "pt_BR": "Uma página inicial que lista todos os aplicativos publicados no cluster, pública ou protegida por login LDAP",
     "eu": "Klusterrean argitaratutako aplikazio guztiak zerrendatzen dituen hasierako orria, publikoa edo LDAP saio-hasiera batekin babestua"
   },
   "categories": [

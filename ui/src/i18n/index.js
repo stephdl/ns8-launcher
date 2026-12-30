@@ -1,4 +1,4 @@
-// Shipped languages, like "pt" or "pt_BR", listed without loading them
+// Shipped languages, like "pt", listed without loading them
 const LANGUAGES = require
   .context("../../public/i18n", true, /translation\.json$/, "lazy")
   .keys()

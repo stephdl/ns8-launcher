@@ -126,6 +126,6 @@ Le serveur web est testé sur l'image Python de son Containerfile. Les scripts d
 
 ## Traductions
 
-L'interface est traduite en anglais, français, italien, allemand, espagnol, portugais,
-portugais du Brésil et basque, dans `ui/public/i18n/<lang>/translation.json`. Ce README est
-traduit en français, espagnol, italien et allemand, dans `README.<lang>.md`.
+L'interface est traduite en anglais, français, italien, allemand, espagnol, portugais et
+basque, dans `ui/public/i18n/<lang>/translation.json`. Ce README est traduit en français,
+espagnol, italien et allemand, dans `README.<lang>.md`.

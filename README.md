@@ -125,6 +125,6 @@ The web server is tested on the Python image of its Containerfile. The module sc
 
 ## Translations
 
-The UI is translated into English, French, Italian, German, Spanish, Portuguese, Brazilian
-Portuguese and Basque, in `ui/public/i18n/<lang>/translation.json`. This README is
-translated into French, Spanish, Italian and German, in `README.<lang>.md`.
+The UI is translated into English, French, Italian, German, Spanish, Portuguese and Basque, in
+`ui/public/i18n/<lang>/translation.json`. This README is translated into French, Spanish,
+Italian and German, in `README.<lang>.md`.
