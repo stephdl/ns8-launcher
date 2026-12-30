@@ -1,5 +1,7 @@
 # ns8-launcher
 
+**English** · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Deutsch](README.de.md)
+
 A home page for a [NethServer 8](https://github.com/NethServer/ns8-core) cluster.
 It lists every application published with a host name on any node, with its
 name and logo, plus external links and support contacts.
@@ -12,7 +14,7 @@ The page works in two modes:
   application or a link with no group is visible to every logged in user.
   Anonymous visitors see only the login form.
 
-A login lasts 8 hours, or until the browser closes. With "Keep me logged in"
+A login lasts 8 hours, or until the browser closes. With "Keep me logged in for 7 days"
 it lasts 7 days and each visit extends it; the account and its groups are then
 read again from LDAP at most once an hour, so a locked or removed account loses
 its session.
@@ -121,6 +123,8 @@ The unit tests need only podman. They run in containers and change nothing in th
 
 The web server is tested on the Python image of its Containerfile. The module scripts are tested on Python 3.11 and 3.13, the versions of the NS8 core. The UI tests run on the Node.js image of `build-images.sh`.
 
-## UI translation
+## Translations
 
-Translated with [Weblate](https://hosted.weblate.org/projects/ns8/).
+The UI is translated into English, French, Italian, German, Spanish, Portuguese and Basque, in
+`ui/public/i18n/<lang>/translation.json`. This README is translated into French, Spanish,
+Italian and German, in `README.<lang>.md`.
